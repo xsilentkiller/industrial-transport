@@ -320,12 +320,14 @@ def _summary_rows(payload: dict, solution: dict) -> list[tuple[str, str, str]]:
             "no errors" if not check_errors else "; ".join(str(e) for e in check_errors),
         ),
         ("Config", "Swarm size", str(config.get("swarm_size", ""))),
-        ("Config", "Iterations", str(config.get("iterations", ""))),
+        ("Config", "Iterations", str(config.get("iterations", config.get("iterations_run", "")))),
         ("Config", "Seed", str(config.get("seed", ""))),
         (
             "Config",
             "Local search",
-            f"every {config.get('local_search_interval', '?')} iterations, "
+            "none inside the loop (2-opt inside each trip; final polish after it)"
+            if config.get("method") == "swarm"
+            else f"every {config.get('local_search_interval', '?')} iterations, "
             f"budget {config.get('local_search_budget', '?')}",
         ),
         (

@@ -1,5 +1,9 @@
 """Furniture delivery optimiser -- the one entry point.
 
+The solver is the discrete swarm (src/pso_discrete.py, "Option B"): the swarm
+does the search, with no local search on the global best inside the loop.
+``--method memetic`` runs the random-key memetic PSO (src/pso.py) instead.
+
 Results go to ONE folder, output/, which always holds the LATEST run (any
 dataset; best_solution.json records which dataset it was):
 
@@ -9,6 +13,7 @@ dataset; best_solution.json records which dataset it was):
 
     python main.py                                   # decoder checks + PSO + street geometry + report on data/osm/
     python main.py --mode pso                        # PSO + street geometry + report (data/osm)
+    python main.py --mode pso --method memetic       # the random-key memetic PSO
     python main.py --mode report
     python main.py --dataset data/base                 # the straight-line dataset instead
     python main.py --mode road-data                  # OSM extract -> routed pool -> data/osm/
@@ -29,6 +34,7 @@ import numpy as np
 from src.data_loader import ProblemData, load_problem
 from src.decoder import DecoderConfig, check_solution, decode_tour
 from src.pso import MemeticPSO, PSOConfig, nearest_neighbor_tour
+from src.pso_discrete import DiscretePSO, DiscretePSOConfig
 from src.delivery_sim import SimConfig, build_simulation
 from src.report import generate_report, load_payload
 from src.road_geometry import load_geometry
@@ -145,24 +151,56 @@ def run_decoder_checks(data: ProblemData) -> None:
     print()
 
 
+# Command-line options -> config fields.
+SHARED = {
+    "swarm": "swarm_size",
+    "seed": "seed",
+    "final_ls_budget": "final_local_search_budget",
+    "time_limit": "max_seconds",
+    "patience": "patience",
+}
+SWARM_ONLY = {"evaluations": "max_evaluations"}
+MEMETIC_ONLY = {
+    "iterations": "iterations",
+    "ls_interval": "local_search_interval",
+    "ls_budget": "local_search_budget",
+    "log_interval": "log_interval",
+}
+
+
+def solver_config(args: argparse.Namespace) -> DiscretePSOConfig | PSOConfig:
+    """Config of the chosen solver: its own defaults plus the options given."""
+    names = {**SHARED, **(SWARM_ONLY if args.method == "swarm" else MEMETIC_ONLY)}
+    given = {field: getattr(args, dest) for dest, field in names.items()
+             if getattr(args, dest) is not None}
+    if args.method == "swarm":
+        return DiscretePSOConfig(verbose=True, **given)
+    if "log_interval" in given:
+        given["log_interval"] = max(1, given["log_interval"])
+    return PSOConfig(verbose=True, decoder=DecoderConfig(), **given)
+
+
+def config_payload(method: str, cfg: DiscretePSOConfig | PSOConfig) -> dict:
+    """The settings saved in best_solution.json."""
+    names = ["swarm_size", "seed", "inertia", "c1", "c2"]
+    if method == "swarm":
+        names += ["max_evaluations", "mutation_moves"]
+    else:
+        names += ["iterations", "local_search_interval", "local_search_budget"]
+    names += ["final_local_search_budget", "patience", "max_seconds"]
+    return {"method": method, **{name: getattr(cfg, name) for name in names}}
+
+
 def run_pso(data: ProblemData, args: argparse.Namespace) -> None:
+    cfg = solver_config(args)
     print("=" * 78)
-    print("3) Split-based memetic random-key PSO")
+    if args.method == "swarm":
+        print("3) Split-based discrete PSO with path relinking")
+    else:
+        print("3) Split-based memetic random-key PSO")
     print("=" * 78)
-    cfg = PSOConfig(
-        swarm_size=args.swarm,
-        iterations=args.iterations,
-        seed=args.seed,
-        local_search_interval=args.ls_interval,
-        local_search_budget=args.ls_budget,
-        final_local_search_budget=args.final_ls_budget,
-        max_seconds=args.time_limit,
-        patience=args.patience,
-        verbose=True,
-        log_interval=max(1, args.log_interval),
-        decoder=DecoderConfig(),
-    )
-    result = MemeticPSO(data, cfg).run()
+    solver = DiscretePSO(data, cfg) if args.method == "swarm" else MemeticPSO(data, cfg)
+    result = solver.run()
 
     print()
     print(
@@ -201,13 +239,7 @@ def run_pso(data: ProblemData, args: argparse.Namespace) -> None:
     payload = {
         "dataset": str(args.dataset),
         "config": {
-            "swarm_size": cfg.swarm_size,
-            "iterations": cfg.iterations,
-            "seed": cfg.seed,
-            "local_search_interval": cfg.local_search_interval,
-            "local_search_budget": cfg.local_search_budget,
-            "final_local_search_budget": cfg.final_local_search_budget,
-            "patience": cfg.patience,
+            **config_payload(args.method, cfg),
             "iterations_run": result.iterations_run,
             "stopped_early": result.stopped_early,
         },
@@ -366,19 +398,24 @@ def main(argv: list[str] | None = None) -> int:
         default=None,
         help="Report directory (default: <output-dir>/report or <input>/report)",
     )
-    # PSO defaults come from PSOConfig in src/pso.py: change them there only.
-    pso = PSOConfig()
-    parser.add_argument("--swarm", type=int, default=pso.swarm_size)
-    parser.add_argument("--iterations", type=int, default=pso.iterations)
-    parser.add_argument("--seed", type=int, default=pso.seed)
-    parser.add_argument("--ls-interval", type=int, default=pso.local_search_interval)
-    parser.add_argument("--ls-budget", type=int, default=pso.local_search_budget)
-    parser.add_argument("--final-ls-budget", type=int, default=pso.final_local_search_budget)
-    parser.add_argument("--time-limit", type=float, default=pso.max_seconds)
-    parser.add_argument("--patience", type=int, default=pso.patience,
-                        help="stop after this many iterations without improvement "
-                             "(0 = off; --iterations is then an upper limit)")
-    parser.add_argument("--log-interval", type=int, default=pso.log_interval)
+    parser.add_argument("--method", choices=["swarm", "memetic"], default="swarm",
+                        help="swarm: discrete PSO, the swarm does the search (default); "
+                             "memetic: random-key PSO with local search on the global best")
+    # No defaults here: they come from DiscretePSOConfig (src/pso_discrete.py)
+    # and PSOConfig (src/pso.py); change them there only.
+    parser.add_argument("--swarm", type=int, help="number of particles")
+    parser.add_argument("--seed", type=int)
+    parser.add_argument("--final-ls-budget", type=int,
+                        help="local search moves of the final polish, after the swarm")
+    parser.add_argument("--time-limit", type=float, help="seconds for the PSO loop (0 = off)")
+    parser.add_argument("--patience", type=int,
+                        help="stop after this many iterations without improvement (0 = off)")
+    parser.add_argument("--evaluations", type=int,
+                        help="swarm only: plans built and scored in the loop")
+    parser.add_argument("--iterations", type=int, help="memetic only: upper limit")
+    parser.add_argument("--ls-interval", type=int, help="memetic only")
+    parser.add_argument("--ls-budget", type=int, help="memetic only")
+    parser.add_argument("--log-interval", type=int, help="memetic only")
     # Delivery outcomes after the PSO (src/delivery_sim.py); never changes the plan.
     sim = SimConfig()
     parser.add_argument("--not-home", type=float, default=sim.p_not_home,
@@ -391,6 +428,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--no-sim", action="store_true",
                         help="skip the delivery-outcome simulation")
     args = parser.parse_args(argv)
+    for dest in (MEMETIC_ONLY if args.method == "swarm" else SWARM_ONLY):
+        if getattr(args, dest) is not None:
+            parser.error(f"--{dest.replace('_', '-')} does not apply to --method {args.method}")
     args.sim_config = None
     if not args.no_sim:
         try:

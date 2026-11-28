@@ -1,4 +1,4 @@
-"""Split-based memetic random-key PSO for the furniture delivery problem."""
+"""Split-based particle swarm optimisers for the furniture delivery problem."""
 
 from .data_loader import ProblemData, Params, Vehicle, load_problem
 from .cost import PenaltyWeights, SegmentStats, TripMetrics, segment_stats, trip_metrics
@@ -16,6 +16,7 @@ from .decoder import (
     tour_to_keys,
 )
 from .pso import MemeticPSO, PSOConfig, PSOResult
+from .pso_discrete import DiscretePSO, DiscretePSOConfig
 
 __all__ = [
     "ProblemData",
@@ -38,6 +39,8 @@ __all__ = [
     "make_chunk_solution",
     "split_dp",
     "tour_to_keys",
+    "DiscretePSO",
+    "DiscretePSOConfig",
     "MemeticPSO",
     "PSOConfig",
     "PSOResult",

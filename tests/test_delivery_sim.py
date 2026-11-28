@@ -165,8 +165,8 @@ class TestMainIntegration(unittest.TestCase):
 
         import main as main_module
 
-        args = ["--mode", "pso", "--dataset", "data/base", "--iterations", "2", "--swarm", "4",
-                "--patience", "0", "--no-geometry", "--output-dir", out, *extra]
+        args = ["--mode", "pso", "--dataset", "data/base", "--evaluations", "8", "--swarm", "4",
+                "--final-ls-budget", "5", "--no-geometry", "--output-dir", out, *extra]
         with contextlib.redirect_stdout(io.StringIO()):
             main_module.main(args)
         return json.loads(Path(out, "best_solution.json").read_text(encoding="utf-8"))

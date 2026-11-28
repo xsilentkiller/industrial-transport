@@ -1,7 +1,10 @@
 # Furniture Delivery Optimiser
 
-A Python implementation of a **Split-based memetic random-key particle swarm
-optimisation (PSO)** for a 250-customer furniture delivery problem in Budapest.
+A Python implementation of a **Split-based discrete particle swarm optimiser
+(PSO) with path relinking** for a 250-customer furniture delivery problem in
+Budapest. The swarm does the search: there is no local search on the global
+best inside the loop. The earlier Split-based memetic random-key PSO is kept
+unchanged as the comparison method (`--method memetic`).
 
 The same 250 customers and orders exist in three versions under `data/`, which
 differ only in how distance and travel time are measured:
@@ -12,11 +15,11 @@ differ only in how distance and travel time are measured:
 | `data/road_ga/` | the GA team's real-road matrices | shared reference with the GA team |
 | `data/base/` | straight line × 1.3 | original model + source data (address pool, furniture, generators) |
 
-The solver reads the dataset files once, decodes random-key vectors into
-vehicle routes through a Split dynamic program, assigns trips to the mixed
-fleet, and improves solutions with memetic local search. Infeasible candidates
-are never repaired: their true EUR cost and a proportional penalty are stored
-separately.
+The solver reads the dataset files once. Each particle is a giant tour (an
+order of the 250 customers); a Split dynamic program cuts it into trips and the
+trips are assigned to the mixed fleet. Particles learn from their own best tour
+and from the best tour of the swarm. Infeasible candidates are never repaired:
+their true EUR cost and a proportional penalty are stored separately.
 
 ---
 
@@ -55,8 +58,10 @@ python main.py --mode tests       # the same
 Useful options:
 
 ```powershell
-python main.py --mode pso --swarm 30 --iterations 120 --seed 42
+python main.py --mode pso --swarm 40 --evaluations 20000 --seed 42   # the defaults
 python main.py --mode pso --time-limit 60
+python main.py --mode pso --method memetic        # the memetic random-key PSO instead
+python main.py --mode pso --method memetic --swarm 30 --iterations 120   # its own options
 python main.py --mode pso --no-geometry           # map with straight lines (no OSM extract needed)
 python main.py --not-home 0.05 --refused 0.02 --sim-seed 42 --sim-days 1000   # delivery outcomes (defaults)
 python main.py --no-sim                           # skip the delivery-outcome simulation
@@ -225,8 +230,7 @@ On road data `d` and `t` are directed (one-way streets), so the order of a trip 
 fuel         = distance * fuel_l_per_km * fuel_price_per_l
 maintenance  = distance * maintenance_per_1000km / 1000
 wage_base    = total / 60 * wage_per_h
-overflow_fee = max(0, min(volume, cap) - 0.9 * cap) * 100 EUR/m3   (using the 10 % reserve)
-base_cost    = fuel + maintenance + wage_base + overflow_fee
+base_cost    = fuel + maintenance + wage_base
 
 vehicle OT   = max(0, vehicle_day_total - 480 min)
 OT premium   = vehicle_OT / 60 * wage_per_h * (overtime_multiplier - 1)
@@ -244,29 +248,25 @@ evaluator always aggregates overtime correctly over the vehicle-day.
 
 | Constraint | Handling | Penalty |
 |---|---|---:|
-| Weight over vehicle capacity | soft, proportional | 1,000 EUR per kg over |
-| Volume 90-100 % of the cargo space (the 10 % reserve) | **allowed, paid** as `overflow_fee` (100 EUR/m³, `volume_overflow_eur_per_m3`) | 0 EUR penalty (it is a real cost) |
-| Volume over 100 % of the cargo space | physically impossible, infeasible | 10,000 EUR per m³ over |
-| Fewer than 10 customers | soft, proportional | 2,000 EUR per missing customer |
-| More than 50 customers | hard in the decoder, also penalised | 1,000,000 EUR per extra customer |
+| Weight over vehicle capacity | hard: the trip cannot go on that vehicle | none (impossible) |
+| Volume over 100 % of the cargo space | hard: the trip cannot go on that vehicle | none (impossible) |
+| Volume 90-100 % of the cargo space (the 10 % reserve) | soft, discouraged | 100 EUR per m³ (`volume_overflow_eur_per_m3`) |
+| Fewer than 10 customers | soft | 500 EUR per missing customer |
+| More than 50 customers | soft | 100 EUR per extra customer |
 | Shift overrun | allowed, paid as overtime | 0 EUR penalty |
-| Last delivery late / back after the day end | planning penalty (see Daily working window) | 1,000 EUR per minute |
+| Last delivery late / back after the day end | hard, priced so that breaking it never pays | 1,000 EUR per minute |
 
-A trip is feasible only when the weight, raw-volume (100 %), minimum-count and
-maximum-count checks pass. The overflow fee is part of the true cost, so the
-report's "Penalty" stays 0 when trips use the reserve. The **minimum of 10 customers is deliberately
-soft**: a short trip is allowed but pays 2,000 EUR per missing customer. When
-the soft partition is penalised, the decoder also tries a hard-minimum
-partition as a safety net and keeps whichever has the lower objective.
-Capacity violations are never repaired;
-they simply carry a large proportional penalty, so the search strongly prefers
-feasible trips.
+Penalties only steer the search; they are never company money and never part
+of the real cost. A plan is feasible when every **hard** rule holds (capacity
+and the daily window); breaking a soft rule costs a penalty but the plan stays
+legal. When the soft partition is infeasible, the decoder also tries a
+hard-minimum partition (at least 10 customers per trip) as a safety net.
 
 ### Objective
 
 ```text
 objective = true_cost_eur + penalty
-feasible  = (penalty <= 1e-7)
+feasible  = no hard rule is broken (capacity, daily window)
 ```
 
 `true_cost_eur` and `penalty` are stored separately on every `Solution` and
@@ -371,9 +371,10 @@ tuning instances built from **our** `data/osm` (committed in full, ready to run:
 
 ---
 
-## Convergence fixes
+## Convergence fixes (memetic method)
 
-Diagnosis (default instance, daily window): in V0 the best plan came from the
+This section is about the memetic random-key PSO (`--method memetic`), measured
+on the cost model of that time. Diagnosis (default instance, daily window): in V0 the best plan came from the
 start heuristics and the swarm never improved it. Two causes were found and
 fixed; each fix is a setting in `PSOConfig` (`src/pso.py`), measured once
 over seeds 1-3 and tested in `tests/test_convergence.py`. (The one-off study
@@ -397,8 +398,7 @@ scripts and their raw results were removed; they are in the git history.)
   spent its iterations escaping penalties. Particles now start (and restart)
   as perturbed copies of good tours.
 
-Three seeds on one instance show the direction, not significance; the
-validation on 20 instances is part of phase 2.
+Three seeds on one instance show the direction, not significance.
 
 ---
 
@@ -426,38 +426,58 @@ validation on 20 instances is part of phase 2.
 
 ## Algorithm
 
-1. **Random-key encoding** — a vector of keys is sorted to produce a giant
-   tour (`keys_to_tour`); any permutation can be rank-encoded back to keys
-   (`tour_to_keys`).
-2. **Greedy cut** — a quick capacity-aware partition used as a decoder
+### The solver: discrete PSO with path relinking (`src/pso_discrete.py`)
+
+1. **Particle** — a giant tour: a permutation of the 250 customers. No random
+   keys and no velocity vector.
+2. **Start** — 40 particles built from nearest neighbour, polar sweep,
+   volume-aware sweep, volume-aware nearest neighbour and randomised nearest
+   neighbour, most of them slightly mutated.
+3. **One step of a particle**
+   - *inertia*: with probability 0.2, one random swap or insert move;
+   - *cognitive pull*: with probability `min(1, c1 * r1)`, copy a random segment
+     of the particle's own best tour and keep the other customers in the
+     particle's order (order crossover);
+   - *social pull*: the same toward the best tour of the swarm, with `c2 * r2`
+     (`c1 = c2 = 2`, `r1`, `r2` uniform in 0-1).
+4. **Evaluation** — Split DP, vehicle assignment, then one pass of 2-opt inside
+   each trip. 20,000 evaluations per run.
+5. **Final polish** — once, after the swarm: 150 local search moves, trip 2-opt
+   and a re-decode.
+
+**What is not swarm.** The start heuristics, the decoder (Split DP, assignment,
+2-opt inside each trip) and the final polish. Improvements found while scoring
+a particle, including its 2-opt, are credited to the swarm; the share of the
+swarm itself is measured by switching the learning off (see Method comparison).
+
+Optional, off by default: ring neighbourhood, inertia schedule and restarts.
+They were tested and did not help (table in `src/pso_discrete.py`).
+
+### Shared decoder (`src/decoder.py`)
+
+1. **Greedy cut** — a quick capacity-aware partition used as a decoder
    baseline.
-3. **Split DP** — computes the optimal contiguous partition of the giant tour
-   in `O(n * max_trip_length * n_vehicles)`. The DP includes capacity
-   penalties, the soft minimum-customer penalty, and the hard maximum of 50.
-   Each segment is costed with the cheapest vehicle after adding that
-   vehicle's trip cost and capacity/count penalties.
-4. **Vehicle assignment** — trips are assigned to the five vehicles
-   most-constrained-first (largest volume/weight), followed by move and swap
-   local search. Vehicle-day overtime is evaluated on the aggregated day.
-5. **Memetic PSO** — standard global-best PSO in random-key space, with:
-   - deterministic seeds: nearest neighbour, polar sweep, volume-aware sweep,
-     and volume-aware nearest neighbour;
-   - a deterministic chunk-10 feasible incumbent;
-   - decoding and 2-opt polishing of the two strongest constructions before
-     the first generation;
-   - periodic 2-opt / relocate / swap local search on the global best, guided
-     by nearest-neighbour lists;
-   - trip-level 2-opt polishing and re-assignment;
-   - diversity restarts and a final polish of the global best and all distinct
-     personal bests.
-6. **Final validation** — the saved solution can be checked with
-   `check_solution(data, solution)`, which verifies full customer coverage,
-   duplicate customers, trip-size limits, weight capacity, free volume, and
+2. **Split DP** — computes the optimal contiguous partition of the giant tour.
+   Each segment is costed with the cheapest vehicle that can carry it, with the
+   soft customer-count penalties.
+3. **Vehicle assignment** — trips are assigned to the five vehicles
+   most-constrained-first (largest volume/weight), followed by improvement
+   moves. Vehicle-day overtime is evaluated on the aggregated day.
+4. **Final validation** — `check_solution(data, solution)` verifies full
+   customer coverage, duplicates, trip sizes, capacity, the daily window and
    vehicle indices.
 
 The Split DP is an exact partition algorithm **for a fixed giant tour**; the
-PSO searches over giant tours. The overall method is a heuristic, not a
+swarm searches over giant tours. The overall method is a heuristic, not a
 certified global optimum.
+
+### The comparison method: memetic random-key PSO (`src/pso.py`)
+
+Standard global-best PSO on a vector of random keys (sorted into a giant tour),
+with 2-opt / relocate / swap local search on the global best in every
+iteration, diversity restarts and the same kind of final polish. Run it with
+`--method memetic`. A third method, a cluster-centre PSO
+(`src/pso_cluster.py`), was tried and dropped.
 
 ---
 
@@ -468,9 +488,11 @@ main.py                          CLI: decoder checks, PSO, report, road-data, te
 run_tests.py                     runs every test once, prints a per-file summary
 
 src/data_loader.py               the only CSV reader; returns ProblemData
-src/cost.py                      trip metrics, cost formulas, overflow fee, penalties, overtime
+src/cost.py                      trip metrics, cost formulas, penalties, overtime
 src/decoder.py                   random keys, greedy cut, Split DP, assignment, checks
-src/pso.py                       PSO, construction heuristics, local search, polish
+src/pso_discrete.py              the solver: discrete PSO with path relinking
+src/pso.py                       memetic random-key PSO, construction heuristics, polish
+src/pso_cluster.py               cluster-centre PSO (tried in the comparison)
 src/kernels.py                   Numba-compiled inner loops: Split DP, assignment, 2-opt
 src/report.py                    HTML/PNG/CSV report, street/satellite route map
 src/delivery_sim.py              stop times, simulated delivery outcomes, Monte Carlo
@@ -483,8 +505,14 @@ experiments/road_geometry.py        street geometry of a solution (route_geometr
 experiments/import_road.py          one-time import of the GA road file -> data/road_ga/
 experiments/make_instances.py       straight-line benchmark instances -> instances/
 experiments/make_road_instances.py  road benchmark instances -> instances/, instances_osm/
+experiments/compare_methods.py      same-budget comparison of the methods -> comparison/
+experiments/b_variants.py           settings tried while tuning the discrete swarm
+experiments/tune_b_summary.py       summary table of the tuning runs
+experiments/instrumented_pso.py     the memetic PSO with a budget and credited improvements
+experiments/tune.py                 tuning of the memetic PSO -> tuning/
 
-tests/test_cost.py               hand-checked cost, overtime, overflow fee
+tests/test_cost.py               hand-checked cost, overtime, volume reserve
+tests/test_constraints.py        hard capacity, soft customer counts
 tests/test_day_window.py         working day, 2x overtime, day-end rules
 tests/test_decoder.py            first-20, full-250, Split/coverage/timing
 tests/test_convergence.py        PSO fixes (fast 2-opt, scoring, seeding)
@@ -493,6 +521,12 @@ tests/test_delivery_sim.py       stop times, outcomes, Monte Carlo, main.py inte
 tests/test_report.py             report files, tables, charts
 tests/test_instances.py          straight-line instance generator
 tests/test_road.py               road mode, GA cross-check, OSM data, OSM pipeline
+tests/test_main_method.py        main.py --method swarm / memetic
+tests/test_pso_discrete.py       discrete swarm: moves, options, results
+tests/test_pso_cluster.py        cluster-centre PSO
+tests/test_compare_methods.py    comparison: runs, resume, recorded settings
+tests/test_instrumented_pso.py   budgeted memetic PSO
+tests/test_tune.py               tuning of the memetic PSO
 
 data/base/                       straight-line instance + source data (places pool, furniture, generators)
 data/road_ga/                    same instance on the GA team's road matrices (shared reference)
@@ -501,6 +535,7 @@ data/osm_pool/                   routed OSM pool: 1501 x 1501 km + minutes (depo
 instances/                       benchmark manifests (instance folders rebuilt from seeds)
 instances_osm/                   4 road instances on data/osm
 cache/                           OSM map file, extract and routed pool (local, not committed)
+comparison/                      results of the method comparisons (main_v2 = latest)
 output/                          latest run: best_solution.json, route_geometry.json, report/
 ```
 
@@ -508,7 +543,7 @@ output/                          latest run: best_solution.json, route_geometry.
 
 ## Verification and test results
 
-`python run_tests.py` runs all 57 tests (7 files) in about 4 s. All pass.
+`python run_tests.py` runs all 159 tests (16 files) in about 50 s. All pass.
 
 Hand-checked cases include:
 
@@ -518,11 +553,13 @@ Hand-checked cases include:
   120 EUR total on a 10 EUR/h vehicle.
 - **Vehicle-day aggregation:** two 5-hour trips produce 2 hours of overtime
   once for the day, not per trip.
-- **Volume reserve:** a trip in the 90-100 % volume band pays the overflow fee
-  (100 EUR/m³) and stays feasible; below 90 % there is no fee; above 100 % it
-  is infeasible. The Split DP prices the fee exactly like the cost function.
-- **Report generator:** produces the HTML report, five PNG charts, and four
-  CSV tables (summary, vehicles, trips, history) from a saved solution.
+- **Volume reserve:** a trip in the 90-100 % volume band pays a search penalty
+  (100 EUR/m³, not real cost) and stays feasible; below 90 % there is none;
+  above 100 % it cannot be put on the vehicle.
+- **Report generator:** produces the HTML report, PNG charts and CSV tables
+  from a saved solution.
+- **Solver choice:** `main.py` gives exactly the result of the chosen solver
+  called directly, and refuses options that belong to the other one.
 - **Road data:** the GA validator's cost is reproduced exactly; our `data/osm`
   matches the GA matrices, every customer is feasible, instances are exact
   slices (`TestOsmData`); the OSM pipeline is tested on a tiny synthetic map.
@@ -533,11 +570,10 @@ Hand-checked cases include:
   all capacity and count checks pass, penalty 0.
 - Full 250 customers decoded from a plain nearest-neighbour tour: every
   customer exactly once, no trip over 50. This raw tour is **not** feasible
-  (some trips over 100 % volume, one vehicle back after 24:00); that is
-  expected: the check shows what the decoder does with a naive tour, and the
+  (vehicles back after 24:00); that is expected: the check shows what the decoder does with a naive tour, and the
   PSO turns it into a feasible plan.
-- Decoder timing: about 65 ms per full 250-customer decode on the development
-  machine (road data; straight-line data is faster).
+- Decoder timing: about 4 ms per full 250-customer decode on the development
+  machine (with Numba).
 
 ---
 
@@ -555,12 +591,12 @@ directly in a browser without a web server. It includes:
 | Summary cards | true cost, penalty, trips, distance, working time, overtime, runtime, evaluations |
 | `convergence.png` | PSO loss/convergence curve, penalty, and cumulative decoder calls |
 | `vehicle_timeline.png` | vehicle-day Gantt chart with the 8-hour shift and overtime region |
-| `cost_breakdown.png` | fuel, maintenance, wages, volume overflow fee and overtime premium per vehicle (bar totals = vehicle cost), plus total cost composition with EUR legend |
+| `cost_breakdown.png` | fuel, maintenance, wages and overtime premium per vehicle (bar totals = vehicle cost), plus total cost composition with EUR legend |
 | `trip_capacity.png` | weight/usable-volume utilisation and customers per trip |
 | `route_map.png` | routes on the Budapest map (along the streets on road data) and trip distance vs cost |
 | `route_map.html` | interactive map: street map, satellite, or satellite + labels (Esri tiles, needs internet); one layer per vehicle, popups per trip and stop |
-| Tables | summary, per-vehicle aggregates, and per-trip details (incl. overflow fee per trip) |
-| CSV files | `summary.csv`, `vehicles.csv`, `trips.csv`, `history.csv` for Excel/Python analysis |
+| Tables | summary, per-vehicle aggregates, and per-trip details |
+| CSV files | `summary.csv`, `vehicles.csv`, `trips.csv`, `history.csv`, `deliveries.csv`, `redelivery.csv`, `returned_to_stock.csv` |
 
 The final polished cost is marked separately on the convergence chart because
 the trip-level polish runs after the last PSO iteration.
@@ -572,43 +608,78 @@ the trip-level polish runs after the last PSO iteration.
 Dataset: 250 customers, 5 vehicles, total demand **5,265.18 kg / 123.98 m³**,
 total loading + unloading service time **2,525.6 min (42.1 h)**.
 
-Default configuration (`python main.py`): swarm 30, at most 300 iterations,
-early stop after 20 iterations without improvement (`--patience 20`), time
-limit 600 s (`--time-limit 600`), inertia 0.72, `c1 = c2 = 1.49`,
-`v_max = 0.25`, local search every 5 iterations with budget 40, final
-local-search budget 120, seed 42; `polish_candidates` and `seeded_init` on.
-The tuning results that informed these values are in `tuning/main/`
-(`python -m experiments.tune`).
+Default configuration (`python main.py`): discrete swarm, 40 particles, 20,000
+evaluations, inertia 0.2, `c1 = c2 = 2`, one mutation move, final local-search
+budget 150, no early stop and no time limit, seed 42. The settings were chosen
+on `instances_osm/road_tuning` (4 days), which is not part of the comparison
+below.
 
 Result on **`data/osm`** (our OSM road data, the default; the run in `output/`):
 
 | Metric | Value |
 |---|---:|
-| True cost | **1,734.94 EUR** |
+| True cost | **1,461.19 EUR** |
 | Penalty | 0.00 EUR (feasible, `check_solution`: no errors) |
-| Trips | 19 (10-18 customers each) |
-| Distance | 1,058.4 km |
-| Working time | 74.15 h |
-| Overtime | 34.15 h, all unavoidable (avoidable 0.00 h) |
-| Vehicle-day overtime cost | 452.42 EUR |
-| Volume overflow fee | 1.65 EUR (2 trips use the 10 % reserve) |
-| Runtime | about 150 s, 1,836 decoder evaluations |
+| Trips | 16 (10-30 customers each) |
+| Distance | 801.9 km |
+| Working time | 66.41 h |
+| Overtime | 26.41 h, all unavoidable (avoidable 0.00 h) |
+| Overtime premium | 356.84 EUR |
+| Improvement over the best start plan | 77.78 EUR: 75.27 in the swarm loop, 2.52 in the final polish |
+| Runtime | about 72 s, 20,000 evaluations in the loop |
 
 | Vehicle | Type | Trips | Day | Overtime | Cost |
 |---|---|---:|---|---:|---:|
-| 1 | Caddy | 3 | 08:00-20:23 | 4.38 h | 234.50 EUR |
-| 2 | Caddy | 4 | 08:00-23:27 | 7.45 h | 312.63 EUR |
-| 3 | Sprinter | 4 | 08:00-23:36 | 7.60 h | 361.91 EUR |
-| 4 | Sprinter | 4 | 08:00-23:56 | 7.94 h | 366.70 EUR |
-| 5 | MAN TGL | 4 | 08:00-22:47 | 6.78 h | 459.20 EUR |
+| 1 | Caddy | 2 | 08:00-17:01 | 1.01 h | 138.18 EUR |
+| 2 | Caddy | 3 | 08:00-19:44 | 3.73 h | 215.02 EUR |
+| 3 | Sprinter | 4 | 08:00-23:36 | 7.60 h | 354.53 EUR |
+| 4 | Sprinter | 4 | 08:00-23:57 | 7.96 h | 365.32 EUR |
+| 5 | MAN TGL | 3 | 08:00-22:06 | 6.11 h | 388.14 EUR |
 
-Every vehicle is back before 24:00. The street map draws all 269 legs exactly
-on the cost matrix.
+Every vehicle is back before 24:00. The street map draws all 266 legs exactly
+on the cost matrix. One seed is one sample: on this dataset the memetic method
+reaches 1,429.38 EUR with seed 42, but over seeds 1-5 its mean is 1,441.7 EUR
+(1,423-1,487) and the swarm's is 1,437.2 EUR (1,417-1,445).
 
 Same configuration on **`data/base`** (straight line × 1.3, 08:00-23:00 day):
-**1,212.78 EUR**, 15 trips, 764.6 km, 18.14 h overtime (all unavoidable),
-feasible. Real roads cost about 43 % more: they are longer and slower, so
-there is more driving and more overtime.
+**1,165.33 EUR**, 15 trips, 732.3 km, 17.36 h overtime (all unavoidable),
+feasible.
+
+---
+
+## Method comparison
+
+`python -m experiments.compare_methods --name main_v2 --methods current B_discrete`
+
+21 days (`data/osm` and the 20 `instances_osm/road_validation` days), seeds
+1-5, the same 20,000 evaluations each. All 270 runs, including the frozen ones,
+are feasible. `current` is the memetic method, `B_discrete` the discrete swarm.
+Full report: `comparison/main_v2/report.html`.
+
+| 105 runs per method | Memetic random-key PSO | Discrete swarm |
+|---|---:|---:|
+| Mean cost | **1,412.34 EUR** | 1,425.46 EUR (+0.93 %) |
+| Median cost | **1,408.46 EUR** | 1,431.47 EUR (+1.63 %) |
+| Best / worst run | **1,328.52** / 1,505.17 EUR | 1,354.97 / **1,494.67** EUR |
+| Cheaper on the same day and seed | **72** | 33 |
+| Improvement made in the swarm step | 2.9 % | **93.1 %** |
+| Improvement made by local search in the loop | 97.0 % | none |
+| Improvement made by the final polish | 0.1 % | 6.9 % |
+| Learning switched off (6 days, 30 runs) | +13.9 EUR, worse in 18/30 | **+63.5 EUR, worse in 30/30** |
+| Median runtime (several runs in parallel) | 159 s | 157 s |
+
+- **Cost:** the memetic method is still cheaper, and the difference is
+  statistically significant (Wilcoxon signed-rank, p = 0.0001, n = 105).
+- **Who does the work:** in the memetic method local search does almost
+  everything. In the discrete swarm the learning matters: without it, with
+  mutation and trip 2-opt still running, every single run is worse.
+- The swarm-step share includes the 2-opt inside each trip that is part of
+  scoring a particle, in both methods. The learning-off row is the cleaner
+  evidence.
+
+The discrete swarm is the default because the project is about swarm
+intelligence; it pays about 1 % of cost on average for a search that the swarm
+really carries.
 
 ---
 
@@ -624,6 +695,6 @@ there is more driving and more overtime.
 - The fleet is fixed and every vehicle may perform multiple depot-return
   trips.
 - The minimum-customer rule is soft by design; the reported benchmark solution
-  has 10–18 customers on every trip.
+  has 10–30 customers on every trip.
 - Results are deterministic for a fixed seed on the same NumPy/BLAS setup, but
   small platform-dependent floating-point differences can change tie-breaks.

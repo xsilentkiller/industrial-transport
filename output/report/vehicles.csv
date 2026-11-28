@@ -1,6 +1,6 @@
 ﻿vehicle_id,type,model,trips,customers,distance_km,time_h,overtime_h,fuel_cost_eur,maintenance_cost_eur,wage_base_cost_eur,overtime_cost_eur,total_cost_eur
-1,caddy,VW Caddy Cargo SWB,2,36,121.863,9.312,1.312,10.431,9.749,111.739,15.739,147.659
-2,caddy,VW Caddy Cargo SWB,3,52,182.849,13.238,5.238,15.652,14.628,158.859,62.859,251.999
-3,sprinter,Mercedes Sprinter 315 CDI L2H2,4,55,210.101,15.866,7.866,30.423,25.212,206.256,102.256,364.146
-4,sprinter,Mercedes Sprinter 315 CDI L2H2,4,52,194.555,15.139,7.139,28.172,23.347,196.809,92.809,341.136
-5,man_tgl,MAN TGL 12.190 box,4,55,147.27,14.452,6.452,49.483,36.817,231.239,103.239,420.779
+1,caddy,VW Caddy Cargo SWB,2,38,107.764,9.014,1.014,9.225,8.621,108.169,12.169,138.183
+2,caddy,VW Caddy Cargo SWB,3,42,177.618,11.733,3.733,15.204,14.209,140.801,44.801,215.015
+3,sprinter,Mercedes Sprinter 315 CDI L2H2,4,55,200.35,15.595,7.595,29.011,24.042,202.738,98.738,354.528
+4,sprinter,Mercedes Sprinter 315 CDI L2H2,4,55,205.708,15.956,7.956,29.786,24.685,207.426,103.426,365.324
+5,man_tgl,MAN TGL 12.190 box,3,60,110.454,14.107,6.107,37.113,27.614,225.709,97.709,388.145
