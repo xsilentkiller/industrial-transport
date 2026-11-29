@@ -428,27 +428,105 @@ Three seeds on one instance show the direction, not significance.
 
 ### The solver: discrete PSO with path relinking (`src/pso_discrete.py`)
 
-1. **Particle** — a giant tour: a permutation of the 250 customers. No random
-   keys and no velocity vector.
+The whole run (purple = swarm intelligence, grey = supporting parts that are
+not swarm):
+
+```mermaid
+flowchart TD
+    A["Build 40 start plans<br/>simple heuristics, lightly shuffled"] --> B
+    B["Move every plan<br/>mutate, then learn from the bests"] --> C["Score the plan<br/>Split, assign vans, 2-opt"]
+    C --> D["Update the memory<br/>own best, swarm best"]
+    D --> E{"20,000 plans<br/>scored?"}
+    E -- "no: next of 499 rounds" --> B
+    E -- yes --> F["Final polish, once<br/>150 local search moves"]
+    F --> G["Best feasible plan"]
+    classDef swarm fill:#e4e0fb,stroke:#534ab7,color:#26215c
+    classDef other fill:#f1efe8,stroke:#5f5e5a,color:#2c2c2a
+    class B,D swarm
+    class A,C,E,F,G other
+```
+
+1. **Particle** — a giant tour: one order of all 250 customers (a permutation).
+   No random keys and no velocity vector.
 2. **Start** — 40 particles built from nearest neighbour, polar sweep,
    volume-aware sweep, volume-aware nearest neighbour and randomised nearest
-   neighbour, most of them slightly mutated.
-3. **One step of a particle**
-   - *inertia*: with probability 0.2, one random swap or insert move;
-   - *cognitive pull*: with probability `min(1, c1 * r1)`, copy a random segment
-     of the particle's own best tour and keep the other customers in the
-     particle's order (order crossover);
-   - *social pull*: the same toward the best tour of the swarm, with `c2 * r2`
-     (`c1 = c2 = 2`, `r1`, `r2` uniform in 0-1).
-4. **Evaluation** — Split DP, vehicle assignment, then one pass of 2-opt inside
-   each trip. 20,000 evaluations per run.
-5. **Final polish** — once, after the swarm: 150 local search moves, trip 2-opt
-   and a re-decode.
+   neighbour. The first four are used as they are, the others get 2-6 random
+   changes.
+3. **Move** — one step of every particle (next chart).
+4. **Score** — the tour becomes a real plan with one price (chart after that).
+5. **Remember** — the particle's own best tour and the swarm's best tour change
+   only if the new plan is cheaper.
+6. **Repeat** until 20,000 plans are scored: 40 at the start, then 499 rounds
+   of 40.
+7. **Polish once** — 150 random 2-opt, relocate and swap moves (kept only if
+   cheaper), a last trip 2-opt and a re-decode.
+
+#### One step of a particle
+
+```mermaid
+flowchart TD
+    A["Current tour<br/>one order of 250 customers"] --> B["Inertia: one random swap or insert<br/>in 20 % of the steps"]
+    B --> C["Cognitive pull: relink to the own best<br/>c1 = 2, about 75 % of the steps"]
+    C --> D["Social pull: relink to the swarm best<br/>c2 = 2, about 75 % of the steps"]
+    D --> E["New tour, ready to score"]
+    classDef swarm fill:#e4e0fb,stroke:#534ab7,color:#26215c
+    classDef other fill:#f1efe8,stroke:#5f5e5a,color:#2c2c2a
+    class B,C,D swarm
+    class A,E other
+```
+
+A pull happens with probability `min(1, c * r)`, `r` uniform in 0-1, which is
+75 % on average for `c = 2`. **Relinking** copies a random block of the better
+tour into the same positions and keeps the other customers in the particle's
+order, so every customer stays in the tour exactly once:
+
+```text
+better tour (guide)   3 1 [7 5 2] 8 4 6     copy the block 7 5 2
+particle              1 2  3 4 5  6 7 8     the others in their order: 1 3 4 6 8
+new tour              1 3 [7 5 2] 4 6 8
+```
+
+#### How one tour is scored
+
+```mermaid
+flowchart TD
+    A["Tour of 250 customers"] --> B["Split dynamic program<br/>cuts the tour into trips"]
+    B --> C["Assign the trips to the 5 vans<br/>capacity, overtime, day end"]
+    C --> D["2-opt inside each trip<br/>one pass, kept if cheaper"]
+    D --> E["Score = real cost + penalties"]
+    classDef decode fill:#dff3ec,stroke:#0f6e56,color:#04342c
+    classDef other fill:#f1efe8,stroke:#5f5e5a,color:#2c2c2a
+    class B,C,D decode
+    class A,E other
+```
+
+#### What changed from the first optimiser
+
+| Part | Before: Split-based random-key memetic PSO | Now: discrete PSO with path relinking |
+|---|---|---|
+| Particle | 250 decimal numbers, sorted to get a tour | the tour itself |
+| Movement | velocity (inertia 0.72, c1 = c2 = 1.49) | copying blocks from the own best and the swarm best (c1 = c2 = 2) |
+| Randomness | velocity and restarts | one swap or insert in 20 % of the steps |
+| Swarm size | 30 | 40 |
+| Split and van assignment | yes | yes, the same decoder |
+| 2-opt inside trips while scoring | yes | yes |
+| Local search on the global best inside the loop | every round | **none** |
+| Final polish | yes | yes, once |
+| Improvement made in the swarm step | 2.9 % | **93.1 %** |
+| Cost when the swarm's learning is switched off | +13.9 EUR | **+63.5 EUR** |
+| Mean cost (21 days x 5 seeds) | **1,412 EUR** | 1,425 EUR (+0.9 %) |
+
+In the first optimiser a small change of one random key could move a customer
+far across the tour, and local search made 97 % of the improvement. Now a move
+keeps whole blocks of a good tour, so the particles learn from each other.
 
 **What is not swarm.** The start heuristics, the decoder (Split DP, assignment,
 2-opt inside each trip) and the final polish. Improvements found while scoring
-a particle, including its 2-opt, are credited to the swarm; the share of the
-swarm itself is measured by switching the learning off (see Method comparison).
+a particle, including its 2-opt, are credited to the swarm step (the 93.1 %
+above); the cleaner evidence is the test with the learning switched off, where
+all 30 runs got worse (see Method comparison). The first optimiser is still
+about 0.9 % cheaper on average, and that difference is statistically
+significant.
 
 Optional, off by default: ring neighbourhood, inertia schedule and restarts.
 They were tested and did not help (table in `src/pso_discrete.py`).
