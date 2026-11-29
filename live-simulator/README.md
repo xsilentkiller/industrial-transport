@@ -1,5 +1,7 @@
 # Live simulator
 
+**Live: [pso-delivery-simulator.vercel.app](https://pso-delivery-simulator.vercel.app/)**
+
 A React (JavaScript) page that plays the delivery days of the PSO project as a
 small simulation game. The pages and the data are separate: the pages never
 contain a day, and a new package of days needs no change in the pages.
@@ -84,9 +86,11 @@ order stories and all totals are worked out by the pages
 
 ## Put it on Vercel
 
-Import the GitHub repository, set **Root Directory** to `live-simulator`
-(Vercel recognises Vite), deploy. Every push to the production branch updates
-the site.
+The site [pso-delivery-simulator.vercel.app](https://pso-delivery-simulator.vercel.app/)
+is built by Vercel from the branch `main` with **Root Directory**
+`live-simulator` (Vercel recognises Vite). Every push to `main` updates it;
+other branches get a preview link. The QR code points to this address, so do
+not rename the Vercel project.
 
 Map: OpenStreetMap tiles, satellite photo: Esri. Both need internet; without
 it the routes, vans and orders still play on a plain background.

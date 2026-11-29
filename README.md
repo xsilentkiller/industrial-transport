@@ -1,5 +1,9 @@
 # Furniture Delivery Optimiser
 
+**Live demo: [pso-delivery-simulator.vercel.app](https://pso-delivery-simulator.vercel.app/)**
+(five delivery days planned by the discrete swarm, played on the map of
+Budapest; works on phones; code in `live-simulator/`)
+
 A Python implementation of a **Split-based discrete particle swarm optimiser
 (PSO) with path relinking** for a 250-customer furniture delivery problem in
 Budapest. The swarm does the search: there is no local search on the global
