@@ -509,6 +509,7 @@ experiments/compare_methods.py      same-budget comparison of the methods -> com
 experiments/b_variants.py           settings tried while tuning the discrete swarm
 experiments/tune_b_summary.py       summary table of the tuning runs
 experiments/instrumented_pso.py     the memetic PSO with a budget and credited improvements
+experiments/build_live_package.py   delivery days for live-simulator/ (solve, route, export)
 experiments/tune.py                 tuning of the memetic PSO -> tuning/
 
 tests/test_cost.py               hand-checked cost, overtime, volume reserve
@@ -521,6 +522,7 @@ tests/test_delivery_sim.py       stop times, outcomes, Monte Carlo, main.py inte
 tests/test_report.py             report files, tables, charts
 tests/test_instances.py          straight-line instance generator
 tests/test_road.py               road mode, GA cross-check, OSM data, OSM pipeline
+tests/test_live_package.py       days for live-simulator
 tests/test_main_method.py        main.py --method swarm / memetic
 tests/test_pso_discrete.py       discrete swarm: moves, options, results
 tests/test_pso_cluster.py        cluster-centre PSO
@@ -535,6 +537,7 @@ data/osm_pool/                   routed OSM pool: 1501 x 1501 km + minutes (depo
 instances/                       benchmark manifests (instance folders rebuilt from seeds)
 instances_osm/                   4 road instances on data/osm
 cache/                           OSM map file, extract and routed pool (local, not committed)
+live-simulator/                  React page that plays the days (own README)
 comparison/                      results of the method comparisons (main_v2 = latest)
 output/                          latest run: best_solution.json, route_geometry.json, report/
 ```
@@ -543,7 +546,7 @@ output/                          latest run: best_solution.json, route_geometry.
 
 ## Verification and test results
 
-`python run_tests.py` runs all 159 tests (16 files) in about 50 s. All pass.
+`python run_tests.py` runs all 169 tests (17 files) in about 50 s. All pass.
 
 Hand-checked cases include:
 

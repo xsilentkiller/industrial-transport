@@ -28,6 +28,7 @@ ABOUT = {
     "test_delivery_sim": "failed deliveries: stop times, outcomes, MC  | data/base + data/osm",
     "test_kernels": "Numba kernels = original Python, same result  | data/base + data/osm",
     "test_tune": "tuning: gaps, ranking, rounds, resume, files  | synthetic instances",
+    "test_live_package": "days for live-simulator: returns, places      | data/osm + pool",
     "test_main_method": "main.py --method swarm / memetic              | data/base",
     "test_pso_discrete": "discrete swarm (B): moves, options, results   | data/osm",
     "test_pso_cluster": "cluster-centre PSO (C)                        | data/osm",

@@ -1,0 +1,70 @@
+{
+  "schema": 1,
+  "id": "pso-5days",
+  "title": "5 days, discrete PSO, seed 42",
+  "sample": false,
+  "built": "2026-11-29",
+  "city": "Budapest",
+  "depot": {
+    "lat": 47.405,
+    "lon": 19.11
+  },
+  "dayStart": 480,
+  "dayEnd": 1440,
+  "maxAttempts": 3,
+  "assumptions": "Simulation: the addresses are real, the orders are invented. Chances of nobody home (10% the first time, 35% after that) and of refusing (2%) are assumptions.",
+  "vans": [
+    {
+      "id": 1,
+      "model": "VW Caddy",
+      "maxKg": 680.0,
+      "maxM3": 3.1
+    },
+    {
+      "id": 2,
+      "model": "VW Caddy",
+      "maxKg": 680.0,
+      "maxM3": 3.1
+    },
+    {
+      "id": 3,
+      "model": "Mercedes Sprinter",
+      "maxKg": 1231.0,
+      "maxM3": 10.5
+    },
+    {
+      "id": 4,
+      "model": "Mercedes Sprinter",
+      "maxKg": 1231.0,
+      "maxM3": 10.5
+    },
+    {
+      "id": 5,
+      "model": "MAN TGL",
+      "maxKg": 5480.0,
+      "maxM3": 42.7
+    }
+  ],
+  "days": [
+    {
+      "day": 1,
+      "file": "day1.json"
+    },
+    {
+      "day": 2,
+      "file": "day2.json"
+    },
+    {
+      "day": 3,
+      "file": "day3.json"
+    },
+    {
+      "day": 4,
+      "file": "day4.json"
+    },
+    {
+      "day": 5,
+      "file": "day5.json"
+    }
+  ]
+}

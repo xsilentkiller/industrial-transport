@@ -1,0 +1,69 @@
+{
+  "schema": 1,
+  "id": "sample",
+  "title": "Sample data",
+  "sample": true,
+  "city": "Budapest",
+  "depot": {
+    "lat": 47.405,
+    "lon": 19.11
+  },
+  "dayStart": 480,
+  "dayEnd": 1440,
+  "maxAttempts": 3,
+  "assumptions": "Invented orders, straight-line routes and made-up costs, only for building the pages.",
+  "vans": [
+    {
+      "id": 1,
+      "model": "VW Caddy",
+      "maxKg": 680,
+      "maxM3": 3.1
+    },
+    {
+      "id": 2,
+      "model": "VW Caddy",
+      "maxKg": 680,
+      "maxM3": 3.1
+    },
+    {
+      "id": 3,
+      "model": "Mercedes Sprinter",
+      "maxKg": 1231,
+      "maxM3": 10.5
+    },
+    {
+      "id": 4,
+      "model": "Mercedes Sprinter",
+      "maxKg": 1231,
+      "maxM3": 10.5
+    },
+    {
+      "id": 5,
+      "model": "MAN TGL",
+      "maxKg": 5480,
+      "maxM3": 42.7
+    }
+  ],
+  "days": [
+    {
+      "day": 1,
+      "file": "day1.json"
+    },
+    {
+      "day": 2,
+      "file": "day2.json"
+    },
+    {
+      "day": 3,
+      "file": "day3.json"
+    },
+    {
+      "day": 4,
+      "file": "day4.json"
+    },
+    {
+      "day": 5,
+      "file": "day5.json"
+    }
+  ]
+}
