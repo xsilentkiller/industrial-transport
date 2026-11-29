@@ -11,9 +11,9 @@ One step of a particle:
 1. inertia: with probability ``inertia`` apply ``mutation_moves`` random
    swap / insert moves;
 2. cognitive pull: with probability ``c1 * r1`` (r1 ~ U(0, 1)) relink toward
-   the particle's best tour: copy a random contiguous segment of pbest into
-   the same positions and fill the other positions with the remaining
-   customers in the particle's current order (order crossover);
+   the particle's best tour: copy 1 to 4 whole trips of pbest's plan, each as
+   one piece placed between two trips of the particle; the other customers
+   keep the particle's order (``relink="trips"``, see RELINKS for the others);
 3. social pull: the same with probability ``c2 * r2`` toward the global best;
 4. evaluate, update pbest and gbest.
 
@@ -85,6 +85,25 @@ the current method, but that pool includes the selection runs.  Swarm
 share 95 %.  Those settings are the defaults now.  The ring topology, inertia schedule and
 restarts stay available as opt-in fields (off by default); the old settings
 are the preset ``B_original`` in experiments/b_variants.py.
+
+Third tuning, 2026-11-29 (branch b-trip-relink)
+-----------------------------------------------
+Whole-trip relinking and the coefficients, with five seeds on every day
+(experiments/tune_pipeline.py; rules in
+docs/superpowers/specs/2026-11-29-trip-relinking-design.md; all results in
+output/tuning_result).  17 settings; the two best of the earlier stages met
+the settings above ("Basic PSO") on 80 tuning days that had not been used to
+pick them, 400 runs per setting:
+
+    setting                              mean     vs Basic   days won   swarm
+    trips, swarm 80    ("Tuned PSO")   1418.3        -15.2      71/80   96.1 %
+    snap, swarm 80, inertia 0.4        1419.9        -13.6      69/80   95.6 %
+    segment, swarm 40  ("Basic PSO")   1433.5                           93.1 %
+
+Wilcoxon over the 80 day means: p = 1.9e-11.  The first two are not clearly
+different (p = 0.58).  Swarm share without the three days on which a start
+plan breaks the 16 h day.  ``trips`` and swarm 80 are the defaults now; the
+presets ``Basic_PSO`` and ``Tuned_PSO`` are in experiments/b_variants.py.
 """
 
 from __future__ import annotations
@@ -113,7 +132,7 @@ _EPS = 1e-9
 
 @dataclass(frozen=True)
 class DiscretePSOConfig:
-    swarm_size: int = 40       # tuned 2026-11-28 (was 20)
+    swarm_size: int = 80       # tuned 2026-11-29 (40 before, 20 originally)
     seed: int = 42
     max_evaluations: int = 20_000
     patience: int = 0          # iterations without improvement, 0 = off
@@ -132,6 +151,15 @@ class DiscretePSOConfig:
     inertia_end: float | None = None  # None = constant inertia; else linear inertia -> inertia_end over the budget
     restart_after: int = 0     # 0 = off; restart a particle whose pbest is stale for this many iterations
     restart_moves: int = 20    # mutation moves applied to the copied pbest on a restart
+    relink: str = "trips"      # what a pull copies (tuned 2026-11-29, was "segment"): see RELINKS
+
+
+# "segment": a random block of the guide tour (the B before 2026-11-29).  The others copy
+# whole trips of the guide's plan (the trips Split cut its tour into):
+# "trip": one trip, placed between two trips of the particle; "trips": 1-4 trips,
+# each placed so; "snap": a random block widened to whole trips, at the guide's
+# positions; "mixed": "trip" or "segment" with equal chance.
+RELINKS = ("segment", "trip", "trips", "snap", "mixed")
 
 
 @dataclass
@@ -142,6 +170,7 @@ class _Particle:
     pbest_score: float
     pbest_solution: Solution
     last_improved: int = 0     # iteration of the last pbest improvement
+    solution: Solution | None = None  # plan of ``tour`` (its trips are used by trip relinking)
 
 
 # ---------------------------------------------------------------------------
@@ -190,6 +219,54 @@ def relink_tour(tour: list[int], guide: list[int], rng: np.random.Generator) -> 
     return rest[:lo] + list(segment) + rest[lo:]
 
 
+def trip_spans(tour: list[int], groups: list) -> list[tuple[int, int]]:
+    """Where each trip sits in the tour it was cut from: [start, end), in tour order."""
+    pos = {c: i for i, c in enumerate(tour)}
+    spans = []
+    for g in groups:
+        at = [pos[c] for c in g]
+        if at:
+            spans.append((min(at), max(at) + 1))
+    return sorted(spans)
+
+
+def place_block(tour: list[int], block: list[int], lo: int, own: dict) -> tuple[list[int], dict]:
+    """Move ``block`` as one piece to the border between two own trips nearest to ``lo``.
+
+    ``own`` maps a customer to the particle's trip it is in.  Returns the new
+    tour and the new map (the block is a trip of its own).
+    """
+    inside = set(block)
+    rest = [c for c in tour if c not in inside]
+    n = len(rest)
+    borders = [i for i in range(n + 1) if i in (0, n) or own[rest[i - 1]] != own[rest[i]]]
+    at = min(borders, key=lambda i: (abs(i - lo), i))
+    new_id = max(own.values(), default=-1) + 1
+    return rest[:at] + list(block) + rest[at:], {**own, **dict.fromkeys(block, new_id)}
+
+
+def relink_trips(tour: list[int], guide: list[int], spans: list[tuple[int, int]], own: dict,
+                 rng: np.random.Generator, mode: str) -> tuple[list[int], dict]:
+    """Copy whole trips of the guide into ``tour`` (modes "trip", "trips", "snap")."""
+    if mode == "snap":
+        a, b = (int(x) for x in rng.integers(0, len(guide), size=2))
+        lo, hi = (a, b) if a <= b else (b, a)
+        lo = max(s for s, _ in spans if s <= lo)
+        hi = min(e for _, e in spans if e > hi)
+        block = guide[lo:hi]
+        inside = set(block)
+        rest = [c for c in tour if c not in inside]
+        top = max(own.values(), default=-1) + 1
+        marks = {c: top + k for k, (s, e) in enumerate(spans) if lo <= s and e <= hi for c in guide[s:e]}
+        return rest[:lo] + list(block) + rest[lo:], {**own, **marks}
+    k = 1 if mode == "trip" else int(rng.integers(1, min(4, len(spans)) + 1))
+    out = list(tour)
+    for i in rng.choice(len(spans), size=k, replace=False):
+        s, e = spans[int(i)]
+        out, own = place_block(out, guide[s:e], s, own)
+    return out, own
+
+
 # ---------------------------------------------------------------------------
 # Optimiser
 # ---------------------------------------------------------------------------
@@ -198,6 +275,8 @@ class DiscretePSO:
         self.data = data
         if cfg.topology not in ("global", "ring"):
             raise ValueError(f"unknown topology {cfg.topology!r} (use 'global' or 'ring')")
+        if cfg.relink not in RELINKS:
+            raise ValueError(f"unknown relink {cfg.relink!r} (use one of {', '.join(RELINKS)})")
         self.cfg = cfg
         self.config = cfg
         self.rng = np.random.default_rng(cfg.seed)
@@ -289,7 +368,7 @@ class DiscretePSO:
         self.particles = []
         for tour in self._start_tours():
             score, sol = self._evaluate_tour(tour)
-            self.particles.append(_Particle(tour, score, list(tour), score, sol))
+            self.particles.append(_Particle(tour, score, list(tour), score, sol, solution=sol))
         best = min(self.particles, key=lambda p: p.pbest_score)
         self.gbest_score = float(best.pbest_score)
         self.gbest_solution = best.pbest_solution
@@ -307,12 +386,23 @@ class DiscretePSO:
         t = min(1.0, max(0.0, self.evaluations / budget))
         return cfg.inertia + (cfg.inertia_end - cfg.inertia) * t
 
-    def _social_guide(self, idx: int) -> list[int]:
+    def _social_guide(self, idx: int) -> tuple[list[int], Solution]:
         if self.cfg.topology == "global":
-            return self.gbest_tour
+            return self.gbest_tour, self.gbest_solution
         nb = ring_neighbours(idx, len(self.particles), self.cfg.neighbourhood)
         best = min(nb, key=lambda j: self.particles[j].pbest_score)
-        return self.particles[best].pbest_tour
+        return self.particles[best].pbest_tour, self.particles[best].pbest_solution
+
+    def _pull(self, tour: list[int], own: dict | None, guide: list[int], plan: Solution):
+        """One attraction move; ``own`` (customer -> own trip) is None for "segment"."""
+        self.attraction_moves += 1
+        mode = self.cfg.relink
+        if mode == "mixed":
+            mode = "trip" if self.rng.random() < 0.5 else "segment"
+        if mode == "segment":
+            return relink_tour(tour, guide, self.rng), own
+        spans = trip_spans(guide, [t.customers for t in plan.trips])
+        return relink_trips(tour, guide, spans, own, self.rng, mode)
 
     def _maybe_restart(self, idx: int, p: _Particle) -> bool:
         """Restart a stale particle from a mutated copy of another particle's pbest."""
@@ -327,7 +417,7 @@ class DiscretePSO:
         src = self.particles[others[int(self.rng.integers(len(others)))]]
         tour = mutate_tour(src.pbest_tour, self.rng, cfg.restart_moves)
         score, sol = self._evaluate_tour(tour)
-        p.tour, p.score = tour, score
+        p.tour, p.score, p.solution = tour, score, sol
         p.pbest_tour, p.pbest_score, p.pbest_solution = list(tour), score, sol
         p.last_improved = self._iteration
         self.restarts += 1
@@ -343,15 +433,16 @@ class DiscretePSO:
         if rng.random() < self._inertia_now():
             tour = mutate_tour(tour, rng, cfg.mutation_moves)
         if not cfg.freeze_swarm:
+            own = None
+            if cfg.relink != "segment":
+                own = {c: i for i, t in enumerate(p.solution.trips) for c in t.customers}
             if rng.random() < cfg.c1 * rng.random():
-                tour = relink_tour(tour, p.pbest_tour, rng)
-                self.attraction_moves += 1
+                tour, own = self._pull(tour, own, p.pbest_tour, p.pbest_solution)
             if rng.random() < cfg.c2 * rng.random():
-                tour = relink_tour(tour, self._social_guide(idx), rng)
-                self.attraction_moves += 1
+                tour, own = self._pull(tour, own, *self._social_guide(idx))
         p.tour = tour
         score, sol = self._evaluate_tour(tour)
-        p.score = score
+        p.score, p.solution = score, sol
         if score < p.pbest_score - _EPS:
             p.pbest_score = score
             p.pbest_tour = list(tour)

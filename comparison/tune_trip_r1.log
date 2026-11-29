@@ -1,0 +1,13 @@
+4 instance(s), methods ['current', 'B_c2m1s40', 'B_trip', 'B_trips', 'B_snap', 'B_mixed'], seeds [1, 2, 3], budget 20000: 72 runs (0 already done)
+[1/72] B_trip     road_tune_7001   seed 1: KeyError: "unknown method 'B_trip'"  0.08 s
+[2/72] B_trips    road_tune_7001   seed 1: KeyError: "unknown method 'B_trips'"  0.08 s
+[3/72] B_snap     road_tune_7001   seed 1: KeyError: "unknown method 'B_snap'"  0.08 s
+[4/72] B_mixed    road_tune_7001   seed 1: KeyError: "unknown method 'B_mixed'"  0.06 s
+[5/72] B_trips    road_tune_7001   seed 2: KeyError: "unknown method 'B_trips'"  0.06 s
+[6/72] B_trip     road_tune_7001   seed 2: KeyError: "unknown method 'B_trip'"  0.07 s
+[7/72] B_snap     road_tune_7001   seed 2: KeyError: "unknown method 'B_snap'"  0.08 s
+[8/72] B_mixed    road_tune_7001   seed 2: KeyError: "unknown method 'B_mixed'"  0.07 s
+[9/72] B_trip     road_tune_7001   seed 3: KeyError: "unknown method 'B_trip'"  0.07 s
+[10/72] B_trips    road_tune_7001   seed 3: KeyError: "unknown method 'B_trips'"  0.06 s
+[11/72] B_snap     road_tune_7001   seed 3: KeyError: "unknown method 'B_snap'"  0.07 s
+[12/72] B_mixed    road_tune_7001   seed 3: KeyError: "unknown method 'B_mixed'"  0.07 s

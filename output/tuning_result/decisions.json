@@ -1,0 +1,65 @@
+{
+ "round1": {
+  "B_c2m1s40": 1424.88098,
+  "B_trip": 1445.681775,
+  "B_trips": 1427.32863,
+  "B_snap": 1420.17468,
+  "B_mixed": 1434.398695
+ },
+ "best_mode": "snap",
+ "second_mode": "trips",
+ "stage1": {
+  "T_segment_c2_i0.2_s40": 1412.19231,
+  "T_snap_c2_i0.2_s40": 1413.35008,
+  "T_snap_c1.5_i0.2_s40": 1413.549685,
+  "T_snap_c3_i0.2_s40": 1415.936185,
+  "T_snap_c2_i0.1_s40": 1416.1300724999999,
+  "T_snap_c2_i0.4_s40": 1406.4628925,
+  "T_snap_c2_i0.2_s20": 1422.897545,
+  "T_snap_c2_i0.2_s80": 1408.193875,
+  "T_trips_c2_i0.2_s40": 1407.0070925,
+  "T_trips_c3_i0.2_s40": 1407.6887625,
+  "T_trips_c2_i0.2_s80": 1408.3009025,
+  "T_segment_c3_i0.2_s40": 1414.1080625,
+  "T_segment_c2_i0.4_s40": 1413.1800275,
+  "T_segment_c2_i0.2_s80": 1416.6940625
+ },
+ "combination": "T_snap_c2_i0.4_s80",
+ "stage2_settings": [
+  "T_segment_c2_i0.2_s40",
+  "T_snap_c2_i0.4_s40",
+  "T_trips_c2_i0.2_s40",
+  "T_trips_c3_i0.2_s40",
+  "T_snap_c2_i0.2_s80",
+  "T_trips_c2_i0.2_s80",
+  "T_snap_c2_i0.4_s80"
+ ],
+ "stage2": {
+  "T_segment_c2_i0.2_s40": 1424.9288316666668,
+  "T_snap_c2_i0.4_s40": 1413.8480366666668,
+  "T_trips_c2_i0.2_s40": 1410.5884616666667,
+  "T_trips_c3_i0.2_s40": 1411.9933916666666,
+  "T_snap_c2_i0.2_s80": 1410.364875,
+  "T_trips_c2_i0.2_s80": 1408.871485,
+  "T_snap_c2_i0.4_s80": 1407.2874783333332
+ },
+ "finalists": [
+  "T_snap_c2_i0.4_s80",
+  "T_trips_c2_i0.2_s80"
+ ],
+ "stage3": {
+  "T_segment_c2_i0.2_s40": 1433.52493675,
+  "T_snap_c2_i0.4_s80": 1419.9485705,
+  "T_trips_c2_i0.2_s80": 1418.27931725
+ },
+ "decision": {
+  "candidate": "T_trips_c2_i0.2_s80",
+  "mean_difference": -15.24561949999999,
+  "days_won": 71,
+  "days": 80,
+  "p": 1.883216708259436e-11,
+  "swarm_share": 0.9969658843953324,
+  "adopted": true,
+  "tuned": "T_trips_c2_i0.2_s80"
+ }
+}

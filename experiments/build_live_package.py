@@ -228,7 +228,8 @@ def solve_day(job) -> dict:
     t0 = perf_counter()
     folder = DAY_ONE if day == 1 else write_dataset(WORK / f"day{day}", entries)
     data = load_problem(folder)
-    res = DiscretePSO(data, DiscretePSOConfig(seed=seed, max_evaluations=evaluations)).run()
+    res = DiscretePSO(data, DiscretePSOConfig(seed=seed, max_evaluations=evaluations,
+                                              swarm_size=40, relink="segment")).run()   # Basic PSO, as in the published package
     best = res.best_feasible_solution
     if best is None:
         raise RuntimeError(f"day {day}: no plan keeps all hard rules")

@@ -1,0 +1,13 @@
+method,instance,seed,freeze,real_cost,penalty,objective,feasible,evaluations,iterations,runtime_s,start_cost,credit_swarm,credit_local_search,credit_final_polish,error
+B_trip,road_tune_7001,1,0,,,,,,,0.08,,,,,"KeyError: ""unknown method 'B_trip'"""
+B_trips,road_tune_7001,1,0,,,,,,,0.08,,,,,"KeyError: ""unknown method 'B_trips'"""
+B_snap,road_tune_7001,1,0,,,,,,,0.08,,,,,"KeyError: ""unknown method 'B_snap'"""
+B_mixed,road_tune_7001,1,0,,,,,,,0.06,,,,,"KeyError: ""unknown method 'B_mixed'"""
+B_trips,road_tune_7001,2,0,,,,,,,0.06,,,,,"KeyError: ""unknown method 'B_trips'"""
+B_trip,road_tune_7001,2,0,,,,,,,0.07,,,,,"KeyError: ""unknown method 'B_trip'"""
+B_snap,road_tune_7001,2,0,,,,,,,0.08,,,,,"KeyError: ""unknown method 'B_snap'"""
+B_mixed,road_tune_7001,2,0,,,,,,,0.07,,,,,"KeyError: ""unknown method 'B_mixed'"""
+B_trip,road_tune_7001,3,0,,,,,,,0.07,,,,,"KeyError: ""unknown method 'B_trip'"""
+B_trips,road_tune_7001,3,0,,,,,,,0.06,,,,,"KeyError: ""unknown method 'B_trips'"""
+B_snap,road_tune_7001,3,0,,,,,,,0.07,,,,,"KeyError: ""unknown method 'B_snap'"""
+B_mixed,road_tune_7001,3,0,,,,,,,0.07,,,,,"KeyError: ""unknown method 'B_mixed'"""
