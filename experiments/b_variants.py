@@ -42,7 +42,35 @@ VARIANTS: dict[str, dict] = {
     "B_c2m1s40": {"swarm_size": 40, "c1": 2.0, "c2": 2.0, "mutation_moves": 1},
     "B_c2m1sched": {"swarm_size": 20, "c1": 2.0, "c2": 2.0, "mutation_moves": 1, "inertia": 0.4, "inertia_end": 0.1},
     "B_c3m1s40": {"swarm_size": 40, "c1": 3.0, "c2": 3.0, "mutation_moves": 1},
+    # Whole-trip relinking, 2026-11-29 (docs/superpowers/specs/2026-11-29-trip-relinking-design.md)
+    **{f"B_{m}": {"swarm_size": 40, "c1": 2.0, "c2": 2.0, "mutation_moves": 1, "relink": m}
+       for m in ("trip", "trips", "snap", "mixed")},
 }
+
+
+# Every setting of the 100-day tuning (experiments/tune_pipeline.py):
+# mode of relinking x c1 = c2 x inertia x swarm size.
+def setting_name(mode: str, c: float = 2.0, inertia: float = 0.2, swarm: int = 40) -> str:
+    return f"T_{mode}_c{c:g}_i{inertia:g}_s{swarm}"
+
+
+TODAY = setting_name("segment")   # Basic PSO: the default before the 100-day tuning
+VARIANTS.update({
+    setting_name(m, c, i, n): {"swarm_size": n, "inertia": i, "c1": c, "c2": c, "mutation_moves": 1, "relink": m}
+    for m in ("segment", "trip", "trips", "snap", "mixed")
+    for c in (1.5, 2.0, 3.0) for i in (0.1, 0.2, 0.4) for n in (20, 40, 80)
+})
+
+VARIANTS["Basic_PSO"] = dict(VARIANTS[TODAY])
+VARIANTS["Tuned_PSO"] = dict(VARIANTS[setting_name("trips", swarm=80)])   # the default since 2026-11-29
+
+# Every preset says what it copies, so none of them changed with the default.
+for _v in VARIANTS.values():
+    _v.setdefault("relink", "segment")
+
+
+def setting(name: str) -> dict:
+    return dict(VARIANTS[name])
 
 
 def run_variant(name: str, data, seed: int, budget: int, freeze: bool):

@@ -153,6 +153,21 @@ def run_key(method: str, instance: str, seed: int, freeze: bool) -> str:
     return f"{method}|{instance}|{seed}|{int(bool(freeze))}"
 
 
+def save_plan(job: dict, row: dict, sol) -> None:
+    """Routes of one run, for the independent judge (experiments/evaluate_plan.py)."""
+    path = Path(job["path"]).resolve()
+    root = Path(__file__).resolve().parents[1]
+    plan = {"method": job["method"], "instance": job["instance"], "seed": job["seed"], "freeze": int(job["freeze"]),
+            "instance_path": path.relative_to(root).as_posix() if path.is_relative_to(root) else str(path),
+            "reported": {k: row[k] for k in ("real_cost", "penalty", "objective", "feasible")},
+            "trips": [{"vehicle_id": int(t.vehicle_id), "customers": [int(c) for c in t.customers]} for t in sol.trips]}
+    folder = Path(job["plan_dir"])
+    folder.mkdir(parents=True, exist_ok=True)
+    day = str(job["instance"]).replace("/", "_")
+    name = f"{job['method']}__{day}__s{job['seed']}{'__frozen' if job['freeze'] else ''}.json"
+    (folder / name).write_text(json.dumps(plan), encoding="utf-8")
+
+
 def run_job(job: dict) -> tuple[dict, list]:
     """One run; never raises (errors go into the row)."""
     from src.data_loader import load_problem
@@ -178,6 +193,8 @@ def run_job(job: dict) -> tuple[dict, list]:
             **{f"credit_{s}": round(float(credits.get(s, 0.0)), 4) for s in SOURCES},
         )
         curve = [[int(h["evaluations"]), float(h["best_score"])] for h in res.history]
+        if job.get("plan_dir"):
+            save_plan(job, row, best)
     except Exception as exc:  # recorded, the comparison goes on
         row["error"] = f"{type(exc).__name__}: {exc}"
         if os.environ.get("COMPARE_TRACE"):
@@ -632,6 +649,8 @@ def build_parser() -> argparse.ArgumentParser:
     ap.add_argument("--ablation-instances", type=int, default=6,
                     help="frozen-swarm runs on the first N instances (0 = none)")
     ap.add_argument("--workers", type=int, default=max(1, (os.cpu_count() or 2) - 1))
+    ap.add_argument("--save-plans", action="store_true",
+                    help="write the routes of every run to <folder>/plans/")
     ap.add_argument("--quick", action="store_true",
                     help="data/osm only, seeds 1-2, budget 3000, ablation on it")
     return ap
@@ -655,7 +674,8 @@ def main(argv: list[str] | None = None) -> Path:
             for seed in args.seeds:
                 for m in args.methods:
                     jobs.append({"method": m, "instance": names[p], "path": str(p), "seed": seed,
-                                 "freeze": freeze, "budget": args.budget})
+                                 "freeze": freeze, "budget": args.budget,
+                                 "plan_dir": str(folder / "plans") if args.save_plans else None})
 
     runs_path = folder / "runs.csv"
     curves_path = folder / "curves.json"

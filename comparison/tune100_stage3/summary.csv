@@ -1,0 +1,4 @@
+method,best_cost,errors,feasible_pct,mean_cost,median_cost,median_gap_pct,median_improvement,median_runtime_s,runs,share_final_polish_pct,share_local_search_pct,share_swarm_pct,worst_cost,worst_gap_pct
+T_segment_c2_i0.2_s40,1317.98,0,100.0,1433.3,1430.22,3.01,76.37,162.3,400,0.4,0.0,99.6,1614.5,8.58
+T_snap_c2_i0.4_s80,1302.8,0,100.0,1419.67,1419.65,2.02,84.77,161.7,400,0.3,0.0,99.7,1580.24,7.15
+T_trips_c2_i0.2_s80,1310.23,0,100.0,1418.02,1415.18,1.88,88.39,163.8,400,0.3,0.0,99.7,1599.79,8.89

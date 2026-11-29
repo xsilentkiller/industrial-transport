@@ -1,0 +1,515 @@
+<title>Swarm Tuning Result</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+/* Layout: navy answer band, sticky section links, one column of plain sections; charts carry the page. */
+:root {
+  --bg: #f3f6f7; --surface: #ffffff; --ink: #12304a; --soft: #4a6270; --line: #d7e0e4; --wash: #e8eef1;
+  --band: #12304a; --band-ink: #ffffff; --band-soft: #b9cbd6; --mark: #f2b705;
+  --snap: #2a78d6; --trips: #eb6834; --trip: #1baf7a; --mixed: #eda100; --segment: #6b7f8b;
+  --good: #0f7a3d; --bad: #b3361f; --good-wash: 42,120,214; --bad-wash: 227,73,72;
+  --head: "Barlow Condensed", "Arial Narrow", sans-serif; --text: Barlow, system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0c1822; --surface: #12222f; --ink: #e7eff4; --soft: #a3b7c3; --line: #284152; --wash: #1a2f3f;
+  --band: #0f2a42; --band-ink: #ffffff; --band-soft: #aec3d1; --mark: #f2b705;
+  --snap: #3987e5; --trips: #d95926; --trip: #199e70; --mixed: #c98500; --segment: #8ba0ad;
+  --good: #4cc27e; --bad: #f08a74; --good-wash: 57,135,229; --bad-wash: 230,103,103; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0c1822; --surface: #12222f; --ink: #e7eff4; --soft: #a3b7c3; --line: #284152; --wash: #1a2f3f;
+  --band: #0f2a42; --band-ink: #ffffff; --band-soft: #aec3d1; --mark: #f2b705;
+  --snap: #3987e5; --trips: #d95926; --trip: #199e70; --mixed: #c98500; --segment: #8ba0ad;
+  --good: #4cc27e; --bad: #f08a74; --good-wash: 57,135,229; --bad-wash: 230,103,103; color-scheme: dark }
+* { box-sizing: border-box }
+html { scroll-behavior: smooth; scroll-padding-top: 64px }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto } }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 var(--text) }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--band) }
+.in { max-width: 1120px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)) }
+header { background: var(--band); color: var(--band-ink); margin-top: calc(-1 * env(safe-area-inset-top, 0px)); padding-top: calc(env(safe-area-inset-top, 0px) + 36px); padding-bottom: 32px }
+h1, h2, h3 { font-family: var(--head); line-height: 1.12; margin: 0; text-wrap: balance }
+h1 { font-size: clamp(32px, 5vw, 48px); font-weight: 700 }
+h2 { font-size: 32px; font-weight: 600 }
+h3 { font-size: 21px; font-weight: 600 }
+p, ul, ol { margin: 0; max-width: 70ch }
+ul, ol { padding-left: 22px; display: grid; gap: 6px }
+.verdict { font-size: 19px; line-height: 1.5; margin-top: 14px; max-width: 66ch }
+.status { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; margin-bottom: 14px; color: var(--mark) }
+.figs { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 18px 24px; margin: 28px 0 0 }
+#tunedbox { margin-top: 26px; border: 2px solid var(--mark); padding: 18px 20px 20px } #tunedbox h2 { font-size: 24px; color: var(--mark) } #tunedbox .figs { margin-top: 12px } #tunedbox dd { font-size: 28px }
+.figs dt { color: var(--band-soft); font-size: 14px }
+.figs dd { margin: 2px 0 0; font: 600 32px/1.1 var(--head); font-variant-numeric: tabular-nums }
+.figs small { display: block; font: 400 13px/1.35 var(--text); color: var(--band-soft); margin-top: 4px }
+nav { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 9; background: var(--surface); border-bottom: 1px solid var(--line) }
+nav .in { display: flex; gap: 20px; overflow-x: auto; scrollbar-width: none }
+nav a { color: var(--soft); text-decoration: none; white-space: nowrap; padding-block: 13px; font-size: 15px; font-weight: 500 }
+nav a:hover { color: var(--ink) }
+:focus-visible { outline: 2px solid var(--snap); outline-offset: 2px }
+main { padding-block: 8px 64px }
+section { padding-block: 38px 8px; display: grid; gap: 18px; min-width: 0 }
+section > * { min-width: 0 }
+.panel { background: var(--surface); border: 1px solid var(--line); padding: 20px; display: grid; gap: 14px; min-width: 0 }
+.panel > * { min-width: 0 }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 18px }
+.note { color: var(--soft); font-size: 14.5px }
+.scroll { overflow-x: auto }
+table { border-collapse: collapse; width: 100%; font-size: 14.5px }
+th, td { padding: 7px 10px; text-align: right; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; white-space: nowrap }
+th { color: var(--soft); font-weight: 500; vertical-align: bottom }
+th:first-child, td:first-child, .l { text-align: left }
+td.wrap, th.wrap { white-space: normal; min-width: 190px; text-align: left }
+tr.hit td { background: var(--wash); font-weight: 600 }
+th button { all: unset; cursor: pointer; color: inherit } th button:hover { color: var(--ink) } th button:focus-visible { outline: 2px solid var(--snap) }
+.good { color: var(--good) } .bad { color: var(--bad) } .b { font-weight: 600 }
+.key { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 14px; color: var(--soft) }
+.key i, .dot { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin-right: 7px; vertical-align: -1px; background: var(--c) }
+.tabs { display: flex; flex-wrap: wrap; gap: 8px }
+.tabs button, .pg button { font: 500 15px var(--text); padding: 8px 14px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer }
+.tabs button[aria-pressed="true"] { background: var(--ink); color: var(--surface); border-color: var(--ink) }
+.pg button:disabled { opacity: .4; cursor: default }
+.forest { display: grid; gap: 2px }
+.fr { display: grid; grid-template-columns: minmax(150px, 220px) 1fr 148px; gap: 14px; align-items: center; min-height: 30px; font-size: 14.5px }
+.fr .track { position: relative; height: 24px }
+.fr .zero { position: absolute; top: -3px; bottom: -3px; width: 1px; background: var(--ink); opacity: .55 }
+.fr .ci { position: absolute; top: 11px; height: 2px; background: var(--c) }
+.fr .pt { position: absolute; top: 6px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: var(--c); border: 2px solid var(--surface) }
+.fr .v { text-align: right; font-variant-numeric: tabular-nums; color: var(--soft); white-space: nowrap } .fr .v b { color: var(--ink) }
+.axis { color: var(--soft); font-size: 13px; min-height: 18px } .axis .track { height: 18px } .axis span { position: absolute; transform: translateX(-50%); white-space: nowrap }
+@media (max-width: 620px) { .fr { grid-template-columns: 1fr auto; gap: 0 10px; padding-block: 5px } .fr .track { grid-column: 1 / -1; grid-row: 2 } .axis > :first-child, .axis > :last-child { display: none } }
+svg text { fill: var(--soft); font: 13px var(--text) } svg .strong { fill: var(--ink); font-weight: 600 }
+svg { display: block; max-width: 100% }
+.days { display: flex; flex-wrap: wrap; gap: 3px } .days b { flex-basis: 100%; height: 6px } .days i { width: 13px; height: 13px; background: var(--c) }
+.stack { display: grid; gap: 18px } .stack > * { min-width: 0 }
+.lead { font-size: 18px; max-width: 64ch }
+.ba { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 18px }
+.ba .panel { align-content: start } .ba .who { font: 600 26px/1.1 var(--head) }
+.swarm { display: flex; flex-wrap: wrap; gap: 5px; max-width: 340px } .swarm i { width: 12px; height: 12px; border-radius: 50%; background: var(--c) }
+.tour { display: grid; gap: 10px } .tour > div { display: grid; grid-template-columns: 1fr; gap: 4px }
+.tour .row { display: flex; align-items: center; gap: 14px } .tour .bar { height: 34px; background: var(--segment); width: calc((100% - 190px) * var(--w)); min-width: 10px } .tour .win { background: var(--trips) }
+.tour b { font: 600 22px/1.1 var(--head); white-space: nowrap }
+.pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 18px } .pair div { display: grid; gap: 2px } .pair b { font: 600 36px/1.1 var(--head); font-variant-numeric: tabular-nums }
+.sh { display: grid; grid-template-columns: 120px 1fr; gap: 8px 16px; align-items: center } .sh .st { display: flex; height: 34px; gap: 2px } .sh .st i { background: var(--c); display: block } .sh .st i + i { background: var(--line) }
+@media (max-width: 620px) { .sh { grid-template-columns: 1fr } }
+#full { margin-top: 48px; border-top: 3px solid var(--ink); padding-top: 8px } #full > summary { font: 600 28px/1.2 var(--head); padding-block: 14px } #full > summary small { display: block; font: 400 16px/1.5 var(--text); color: var(--soft); margin-top: 4px }
+.steps { display: grid; gap: 0 }
+.step { display: grid; grid-template-columns: 110px 1fr; gap: 4px 20px; padding-block: 16px; border-top: 1px solid var(--line) } .step:first-child { border-top: 0; padding-top: 0 }
+@media (max-width: 620px) { .step { grid-template-columns: 1fr } }
+.check { list-style: none; padding: 0; gap: 10px } .check li { display: grid; grid-template-columns: 92px 1fr; gap: 12px } .check b { font-weight: 600 }
+.fields { display: flex; flex-wrap: wrap; gap: 12px } .fields label { display: grid; gap: 3px; font-size: 13.5px; color: var(--soft) }
+select { font: 15px var(--text); padding: 7px 9px; background: var(--surface); color: var(--ink); border: 1px solid var(--line); max-width: 100% }
+pre { margin: 0; overflow: auto; max-height: 460px; font: 13px/1.5 ui-monospace, Consolas, monospace; background: var(--wash); padding: 14px; white-space: pre-wrap; overflow-wrap: anywhere }
+details > summary { cursor: pointer; font-weight: 600; padding-block: 6px } details[open] > summary { margin-bottom: 10px }
+code { font: 14px ui-monospace, Consolas, monospace; overflow-wrap: anywhere }
+#tip { position: fixed; z-index: 20; pointer-events: none; background: var(--ink); color: var(--bg); padding: 7px 10px; font-size: 13.5px; line-height: 1.4; max-width: 260px; white-space: pre-line }
+dl.gl { display: grid; grid-template-columns: minmax(130px, 200px) 1fr; gap: 10px 20px; margin: 0 } dl.gl dt { font-weight: 600 } dl.gl dd { margin: 0; max-width: 70ch }
+@media (max-width: 620px) { dl.gl { grid-template-columns: 1fr; gap: 2px } dl.gl dd { margin-bottom: 10px } }
+</style>
+
+<header><div class="in">
+  <div class="status" id="status"></div>
+  <h1>Swarm tuning result</h1>
+  <p class="verdict" id="verdict"></p>
+  <div id="tunedbox" hidden><h2>The tuned values</h2><dl class="figs" id="tunedvals"></dl></div>
+  <dl class="figs" id="figs"></dl>
+</div></header>
+<nav aria-label="Sections"><div class="in" id="nav"></div></nav>
+<main class="in">
+<div id="story">
+  <section id="task" data-nav="The task"><h2>The task</h2>
+    <p class="lead">A furniture company delivers to 250 customers in Budapest with 5 vans in one day. Who drives where, and in which order? There are far too many possible plans to try them all, so a swarm of plans searches for a cheap one.</p>
+    <p class="lead">We use <b>Discrete Particle Swarm Optimization (Discrete PSO)</b>: every particle is one complete delivery plan, and the plans learn from each other by copying good pieces. <b>Basic PSO</b> is our algorithm before this tuning, with the settings of an earlier, smaller tuning. <b>Tuned PSO</b> is the same algorithm with the best settings we found now.</p></section>
+  <section id="change" data-nav="What changed"><h2>What changed</h2><p class="lead">Two things: what a plan copies from a better plan, and how many plans search together.</p><div class="ba" id="ba"></div></section>
+  <section id="search" data-nav="How we found it"><h2>How we found it</h2><p class="lead">A tournament. Only the best settings moved on, each round used new delivery days, and every setting ran each day five times so that luck evens out.</p><div class="panel"><div class="tour" id="tour"></div></div></section>
+  <section id="proof" data-nav="The proof"><h2>The proof</h2><p class="lead" id="prooftext"></p>
+    <div class="panel"><div class="pair" id="pair"></div></div>
+    <div class="panel"><h3>All 80 days of the final round</h3><div class="key" id="storykey"></div><div id="storychart"></div><p class="note">One bar per delivery day, sorted. Below the line, Tuned PSO is cheaper. Point at a bar for the numbers of that day.</p></div></section>
+  <section id="work" data-nav="Is it the swarm?"><h2>Is it the swarm?</h2><p class="lead">Yes. Nearly all of the improvement over the best starting plan is found by the swarm. Only a small rest comes from a short clean-up of the routes at the end.</p>
+    <div class="panel"><div class="sh" id="sharebars"></div><p class="note" id="sharenote"></p></div></section>
+  <section id="unknown" data-nav="Not known yet"><h2>What we do not know yet</h2><div class="panel"><ul id="unknownlist"></ul></div></section>
+</div>
+<details id="full"><summary>Full details<small>Every round, setting, day and run, the statistics, the rules and the log.</small></summary>
+  <p class="key" id="fullnav" style="font-size:15px;padding-top:14px"></p>
+  <section id="decision" data-nav="Decision"><h2>Decision</h2><div class="panel" id="rulebox"></div></section>
+
+  <section id="values" data-nav="Tuned values"><h2>What was tuned</h2>
+    <p>The optimiser is a discrete particle swarm. Each particle is one complete delivery order of all 250 customers. In every step it may change itself a little, copy a piece from its own best plan, and copy a piece from the swarm's best plan. Four values control this, and these four were tuned.</p>
+    <div class="panel scroll"><table id="valtab"></table></div>
+    <div class="panel"><h3>What a particle can copy</h3><p class="note">Each bar is a piece of the better plan. Alternating shades are van trips. The outlined customers are copied.</p><div id="modes" class="two"></div></div>
+    <div class="panel"><h3>Kept fixed</h3><ul>
+      <li>20,000 scored plans per run for every setting, so every setting gets the same amount of work. A swarm of 80 therefore makes 249 iterations, a swarm of 40 makes 499.</li>
+      <li>One swap or insert per random change, global best as the social guide, no restarts, constant inertia.</li>
+      <li>A final polish of at most 150 local search moves after the swarm has finished.</li>
+      <li>The rules of the task: 250 customers, 5 vans, 16 h day, 2x overtime, capacity limits, soft limits of 10 to 50 customers per trip and the 10 % volume reserve.</li>
+      <li>c1 and c2 always have the same value. They were not tuned separately.</li></ul></div>
+  </section>
+
+  <section id="method" data-nav="Method"><h2>How the values were tuned</h2>
+    <p>A tournament in four rounds (round 1, stage 1, stage 2 and stage 3 in the log and the rules). Every setting runs the same days with the same five seeds, so differences are paired. Each round uses days that no earlier round has seen, and the decision rule was written down before the results.</p>
+    <div class="panel"><div class="steps" id="steps"></div></div>
+    <div class="panel"><h3>Which days were used where</h3><div class="days" id="daymap" role="img" aria-label="200 days by round"></div><div class="key" id="daykey"></div>
+      <p class="note">The tuning days 8001 to 8100 and the test days 5001 to 5100 are separate sets. They have the same 250 addresses with different orders. The four days of Round 1 are older tuning days and are not in this picture.</p></div>
+  </section>
+
+  <section id="weights" data-nav="Good values"><h2>Which values are good</h2>
+    <div class="panel scroll"><h3>Way of copying, against Basic PSO</h3><table id="modetab"></table></div>
+    <div class="panel"><h3>One value changed, against the same way of copying with the basic values</h3><p class="note">Learning strength 2, own random changes 0.2 and swarm 40 are the basic values. Left of the line is cheaper. The bar is the 95 % interval over the days; if it crosses the line, the difference could be chance.</p><div id="effects"></div></div>
+    <div class="panel"><h3>In short</h3><ul id="short"></ul></div>
+  </section>
+
+  <section id="stages" data-nav="All rounds"><h2>All rounds, all settings</h2>
+    <div class="tabs" id="stagetabs"></div><div class="panel" id="stagebox"></div>
+    <div class="panel scroll"><h3>Every setting in every round</h3><p class="note">Average difference to Basic PSO in € per day. Blue is cheaper, red is more expensive. Empty means the setting was not in that round.</p><table id="matrix"></table></div>
+  </section>
+
+  <section id="finalists" data-nav="Finalists"><h2>The finalists in detail</h2>
+    <p id="finnote" class="note"></p>
+    <div class="tabs" id="fintabs"></div>
+    <div class="panel"><h3 id="dayhead"></h3><div id="daychart"></div><p class="note">One bar per tuning day, mean of five seeds, sorted. Point at a bar for its numbers.</p></div>
+    <div class="panel"><h3>How the cost falls during a run</h3><div class="key" id="curvekey"></div><div id="curve"></div><p class="note">Mean cost of the best plan found so far, over all compared runs without the heavy days. The drop at the right edge is the final polish.</p></div>
+    <div class="stack">
+      <div class="panel scroll"><h3>Per seed</h3><table id="seedtab"></table><p class="note">Mean cost in € over the compared days.</p></div>
+      <div class="panel scroll"><h3>Where the improvement comes from</h3><table id="sharetab"></table><p class="note">Average € per run between the best start plan and the final plan. The swarm step includes the 2-opt inside each trip that is part of scoring a plan. There is no local search inside the loop.</p></div>
+    </div>
+    <div class="panel"><details><summary>Every compared day</summary><div class="scroll"><table id="daytab"></table></div></details></div>
+  </section>
+
+  <section id="limits" data-nav="Read with care"><h2>Read with care</h2><div class="panel"><ul id="caveats"></ul></div></section>
+
+  <section id="runs" data-nav="Every run"><h2>Every single run</h2>
+    <div class="panel"><div class="fields" id="filters"></div><p class="note" id="runsum"></p><div class="scroll"><table id="runtab"></table></div><div class="tabs pg" id="pager"></div></div>
+  </section>
+
+  <section id="record" data-nav="Record"><h2>Settings, rules and log</h2>
+    <div class="panel scroll"><h3>All tested settings</h3><table id="settab"></table><p class="note">Chance of a pull is the chance that a particle copies from one guide in one step: 1 − 1 / (2c). With c = 2 that is 75 %.</p></div>
+    <div class="panel"><details><summary>The rules, with every dated change</summary><pre id="rules"></pre></details>
+      <details><summary>Pipeline log</summary><pre id="log"></pre></details>
+      <details><summary>decisions.json</summary><pre id="json"></pre></details></div>
+    <div class="panel"><h3>Run it again</h3><pre>python -m experiments.make_osm_days              # the 100 tuning and 100 test days
+python -u -m experiments.tune_pipeline           # tuning, stops after stage 3
+python -u -m experiments.tune_pipeline --test    # the final test
+python -m experiments.tuning_page                # this page</pre>
+      <p class="note">Raw files: <code>comparison/tune_trip_r1</code>, <code>comparison/tune100_stage1</code> to <code>stage3</code> (runs.csv, curves.json, methods.json). Settings: <code>experiments/b_variants.py</code>. Optimiser: <code>src/pso_discrete.py</code>. <span id="env"></span></p></div>
+  </section>
+
+  <section id="words" data-nav="Words"><h2>What the words mean</h2><div class="panel"><dl class="gl">
+    <dt>Basic PSO</dt><dd>Our Discrete PSO before this tuning: copies a random piece, learning strength 2, own random changes 0.2, swarm 40. It is not the SPSO of the literature, and it had an earlier, smaller tuning on 28 November 2026.</dd>
+    <dt>Tuned PSO</dt><dd id="gltuned"></dd>
+    <dt>Runner-up PSO</dt><dd id="glrunner"></dd>
+    <dt>Cost</dt><dd>The objective of the final plan: real money (fuel, maintenance, wages, overtime) plus the small penalties of the soft rules. Lower is better. Real cost and penalty are listed separately in the tables.</dd>
+    <dt>Learning strength (c1 = c2)</dt><dd>Learning strength. How often a particle copies from its own best plan and from the swarm's best plan.</dd>
+    <dt>Own random changes (inertia)</dt><dd>The chance that a particle makes one random change of its own in a step.</dd>
+    <dt>Swarm size</dt><dd>The number of plans that search together.</dd>
+    <dt>Seed</dt><dd>The starting number of the random generator. Five seeds show how much of a result is luck.</dd>
+    <dt>95 % interval</dt><dd>The range in which the true average difference probably lies, calculated over the days (Student's t), with the five seeds of a day averaged first.</dd>
+    <dt>Days won</dt><dd>Days on which the mean of the five seeds is cheaper than Basic PSO.</dd>
+    <dt>p value</dt><dd>Wilcoxon signed-rank test over the day differences. Below 0.05 means that the difference is unlikely to be chance.</dd>
+    <dt>Swarm share</dt><dd>The part of the improvement over the best start plan that was found by the swarm and not by the final polish.</dd>
+    <dt>Seed spread</dt><dd>On one day, how far the worst of the five seeds is above the best, in percent.</dd>
+    <dt>Best of 5</dt><dd>The cost if you run all five seeds and keep the cheapest plan of each day.</dd>
+  </dl></div></section>
+</details>
+</main>
+<div id="tip" hidden></div>
+
+<script>
+const D = /*DATA*/null;
+const $ = id => document.getElementById(id);
+const S = D.settings, T = D.today, dec = D.decisions.decision || null;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const f1 = x => x.toLocaleString('en-US', {minimumFractionDigits: 1, maximumFractionDigits: 1});
+const sg = x => (x > 0 ? '+' : x < 0 ? '−' : '±') + f1(Math.abs(x));
+const pc = x => (100 * x).toFixed(1) + ' %';
+const col = m => `var(--${S[m].mode})`;
+const dot = m => `<span class="dot" style="--c:${col(m)}"></span>`;
+const lab = m => S[m].label;
+const st = id => D.stages.find(s => s.id === id);
+const s3 = st('tune100_stage3');
+const rowOf = (s, m) => s.rows.find(r => r.name === m);
+const table = (head, body) => '<thead><tr>' + head.map(h => Array.isArray(h) ? `<th class="${h[1]}">${h[0]}</th>` : `<th>${h}</th>`).join('') + '</tr></thead><tbody>' + body.join('') + '</tbody>';
+const tr = (cells, cls) => `<tr${cls ? ` class="${cls}"` : ''}>` + cells.map(c => Array.isArray(c) ? `<td class="${c[1]}">${c[0]}</td>` : `<td>${c}</td>`).join('') + '</tr>';
+
+/* tooltip */
+const tip = $('tip');
+document.addEventListener('pointermove', e => {
+  const t = e.target.closest && e.target.closest('[data-tip]');
+  if (!t) { tip.hidden = true; return }
+  tip.textContent = t.dataset.tip; tip.hidden = false;
+  const w = tip.offsetWidth, h = tip.offsetHeight;
+  tip.style.left = Math.max(6, Math.min(innerWidth - w - 6, e.clientX + 12)) + 'px';
+  tip.style.top = (e.clientY + 14 + h > innerHeight ? e.clientY - h - 10 : e.clientY + 14) + 'px';
+});
+
+/* head */
+const ranked = s3.rows.filter(r => r.vs), lead = ranked[0];
+const totalRuns = D.stages.reduce((a, s) => a + s.finished_runs, 0), hours = D.stages.reduce((a, s) => a + s.cpu_hours, 0);
+const failed = D.stages.reduce((a, s) => a + s.failed_runs, 0), infeas = D.stages.reduce((a, s) => a + s.infeasible, 0);
+$('status').textContent = dec ? "Tuning finished" : `The final round is running: ${s3.finished_runs} of ${s3.expected_runs} runs`;
+const base3 = rowOf(s3, T);
+let head = [];
+if (dec) {
+  const pct = -100 * dec.mean_difference / base3.objective;
+  $('verdict').innerHTML = dec.adopted
+    ? `After tuning, the swarm plans a delivery day <b>${f1(-dec.mean_difference)} € cheaper</b> (${pct.toFixed(1)} %). <b>Tuned PSO</b> beats <b>Basic PSO</b> on ${dec.days_won} of ${dec.days} days that were not used to pick the finalists.`
+    : `Basic PSO stays. The best candidate, <b>${esc(lab(dec.candidate))}</b>, did not meet the rule: ${sg(dec.mean_difference)} € per day, p = ${dec.p.toPrecision(2)}.`;
+} else if (lead) {
+  $('verdict').innerHTML = `No decision yet. On the ${s3.compared_days.length} days finished so far, <b>${esc(lab(lead.name))}</b> is in front: ${f1(-lead.vs.mean)} € per day (${(-100 * lead.vs.mean / base3.objective).toFixed(1)} %) cheaper than Basic PSO. The decision follows when all 80 days are done.`;
+}
+const L = dec ? rowOf(s3, dec.candidate) : lead;
+if (L) head = [
+  ['Saved per day', f1(-L.vs.mean) + ' €', `compared with Basic PSO`],
+  ['Cheaper on', `${L.vs.wins} of ${L.vs.n}`, 'new delivery days'],
+  ['Found by the swarm', pc(L.share), `Basic PSO: ${pc(base3.share)}`],
+  ['Runs', totalRuns.toLocaleString('en-US'), `${failed} failed, ${infeas} plans break a hard rule`],
+  ['Computer time', hours.toFixed(0) + ' h', 'all runs added up']];
+$('figs').innerHTML = head.map(h => `<div><dt>${h[0]}</dt><dd>${h[1]}</dd><small>${h[2]}</small></div>`).join('');
+
+/* charts that follow the width */
+function fit(el, draw) { const go = () => { const w = el.clientWidth; if (w > 0) el.innerHTML = draw(w) }; new ResizeObserver(go).observe(el); go(); return go }
+function dayBars(w, fin) {
+  const days = s3.compared_days;
+    const base = s3.day_means[T], me = s3.day_means[fin], a = days.map((d, i) => ({d, v: me[i] - base[i], m: me[i], b: base[i]})).sort((x, y) => x.v - y.v);
+    const H = 250, l = 46, t = 12, bt = 22, lo = Math.min(0, a[0].v), hi = Math.max(0, a[a.length - 1].v), y = v => t + (hi - v) / (hi - lo || 1) * (H - t - bt), u = (w - l) / a.length;
+    const step = [5, 10, 20, 50].find(s => (hi - lo) / s <= 6) || 100; let s = '';
+    for (let k = Math.ceil(lo / step) * step; k <= hi; k += step) s += `<line x1="${l}" x2="${w}" y1="${y(k)}" y2="${y(k)}" stroke="var(--line)"/><text x="${l - 8}" y="${y(k) + 4}" text-anchor="end">${k > 0 ? '+' + k : k < 0 ? '−' + -k : 0}</text>`;
+    a.forEach((o, i) => s += `<rect x="${l + i * u}" y="${t}" width="${u}" height="${H - t - bt}" fill="transparent" data-tip="Day ${o.d.replace('day_', '')}\n${sg(o.v)} €\n${lab(fin)}: ${f1(o.m)} €\nBasic PSO: ${f1(o.b)} €"/><rect pointer-events="none" x="${l + i * u + Math.min(1, u * .15)}" y="${Math.min(y(0), y(o.v))}" width="${Math.max(1, u - Math.min(2, u * .3))}" height="${Math.max(1, Math.abs(y(o.v) - y(0)))}" fill="${o.v < 0 ? col(fin) : 'var(--segment)'}"/>`);
+    s += `<line x1="${l}" x2="${w}" y1="${y(0)}" y2="${y(0)}" stroke="var(--ink)"/><text x="${l}" y="${H - 5}">cheaper</text><text x="${w}" y="${H - 5}" text-anchor="end">more expensive</text>`;
+    return `<svg width="${w}" height="${H}" role="img" aria-label="Difference to Basic PSO per day">${s}</svg>`;
+  }
+
+/* values */
+{
+  const tuned = dec ? S[dec.tuned] : null, b = S[T];
+  const v = k => dec ? `<b>${tuned[k]}</b>` : 'open';
+  $('valtab').innerHTML = table(['Value', ['What it controls', 'wrap'], ['Tried', 'l'], ['Before', 'l'], ['Tuned', 'l']], [
+    tr(['What is copied', ['What a particle takes from the better plan', 'wrap'], [Object.values(D.modes).join(', '), 'wrap'], [D.modes[b.mode], 'l'], [dec ? `<b>${D.modes[tuned.mode]}</b>` : 'open', 'l']]),
+    tr(['Learning strength (c1 = c2)', ['How often it copies. Chance of a pull per guide and step: 67 %, 75 %, 83 %', 'wrap'], ['1.5, 2, 3', 'l'], [b.c, 'l'], [v('c'), 'l']]),
+    tr(['Own random changes (inertia)', ['How often it makes a random change of its own', 'wrap'], ['0.1, 0.2, 0.4', 'l'], [b.inertia, 'l'], [v('inertia'), 'l']]),
+    tr(['Swarm size', ['Number of plans that search together', 'wrap'], ['20, 40, 80', 'l'], [b.swarm, 'l'], [v('swarm'), 'l']])]);
+  const trips = [4, 5, 3, 5, 4, 3], starts = [0]; trips.forEach(t => starts.push(starts[starts.length - 1] + t));
+  const draw = (blocks, mode) => {
+    const w = 360, n = 24, u = w / n; let s = '', k = 0;
+    trips.forEach((t, i) => { for (let j = 0; j < t; j++, k++) s += `<rect x="${k * u + 1}" y="6" width="${u - 2}" height="18" fill="var(--${i % 2 ? 'line' : 'wash'})" stroke="var(--line)"/>` });
+    blocks.forEach(([a, b]) => { for (let j = a; j < b; j++) s += `<rect x="${j * u + 1}" y="6" width="${u - 2}" height="18" fill="var(--${mode})"/>`; s += `<rect x="${a * u}" y="3" width="${(b - a) * u}" height="24" fill="none" stroke="var(--ink)" stroke-width="2"/>` });
+    return `<svg viewBox="-2 0 364 30" role="img" aria-label="${mode}">${s}</svg>`;
+  };
+  window.pieces = {segment: draw([[6, 14]], 'segment'), trips: draw([[0, 4], [9, 12], [17, 21]], 'trips'), snap: draw([[4, 17]], 'snap')};
+  const M = [['segment', [[6, 14]], 'A random block. It usually cuts trips at both ends. Basic PSO does this.'],
+    ['trip', [[4, 9]], 'One whole trip, placed between two trips of the particle.'],
+    ['trips', [[0, 4], [9, 12], [17, 21]], 'One to four whole trips, each placed as one piece.'],
+    ['snap', [[4, 17]], 'A random block, widened until it starts and ends at trip borders.'],
+    ['mixed', [[12, 17]], 'Half of the time one whole trip, half of the time a random block.']];
+  $('modes').innerHTML = M.map(([m, bl, t]) => `<div><h3>${dot(setName(m))}${D.modes[m]} <span class="note">(${m} in the code)</span></h3>${draw(bl, m)}<p class="note">${t}</p></div>`).join('');
+}
+function setName(m) { return Object.keys(S).find(k => S[k].mode === m && S[k].c === 2 && S[k].inertia === 0.2 && S[k].swarm === 40) || Object.keys(S).find(k => S[k].mode === m) }
+
+/* story */
+{
+  const ok = dec && dec.adopted; $('story').hidden = !ok; $('full').open = !ok;
+  if (ok) {
+    const b = S[T], t = S[dec.tuned], rb = rowOf(s3, T), rt = rowOf(s3, dec.tuned), run = ranked.find(r => r.name !== dec.tuned);
+    const say = {segment: 'A plan copies a <b>random piece</b> of a better plan. The piece often cuts a van trip in the middle.', trips: 'A plan copies <b>whole van trips</b> of a better plan, one to four at a time. Good trips stay together.', snap: 'A plan copies a piece of a better plan that <b>starts and ends with whole van trips</b>.'};
+    const card = (x, who, extra) => `<div class="panel"><div class="who">${dot(x.name)}${who}</div>${window.pieces[x.mode] || ''}<p>${say[x.mode] || D.modes[x.mode]}</p><div class="swarm" style="--c:${col(x.name)}" role="img" aria-label="${x.swarm} plans">${'<i></i>'.repeat(x.swarm)}</div><p><b>${x.swarm} plans</b> learn together.${extra}</p></div>`;
+    $('ba').innerHTML = card(b, 'Basic PSO', '') + card(t, 'Tuned PSO', ' Both versions check the same number of plans, 20,000 per run.');
+    const s2 = st('tune100_stage2'), early = new Set([...st('tune_trip_r1').settings, ...st('tune100_stage1').settings]);
+    const lines = [[early.size, 'settings', `first two rounds, ${st('tune_trip_r1').n_days + st('tune100_stage1').n_days} days`], [s2.settings.length, 'settings', `third round, ${s2.n_days} new days: the best five, one new combination of good values, and Basic PSO`], [s3.settings.length, 'settings', `final round, ${s3.n_days} new days: the two best and Basic PSO`]];
+    const mx = lines[0][0];
+    $('tour').innerHTML = lines.map(l => `<div><div class="row"><div class="bar" style="--w:${l[0] / mx}"></div><b>${l[0]} ${l[1]}</b></div><span class="note">${l[2]}</span></div>`).join('') + `<div><div class="row"><div class="bar win" style="--w:${1 / mx}"></div><b>1 winner: Tuned PSO</b></div></div>`;
+    $('prooftext').innerHTML = `In the final round both versions planned the same ${dec.days} days, five times each. Tuned PSO was cheaper on <b>${dec.days_won} of ${dec.days} days</b>. A statistical test shows that chance is a very unlikely explanation.`;
+    $('pair').innerHTML = [['Basic PSO', f1(rb.objective) + ' €', 'average cost of a day'], ['Tuned PSO', f1(rt.objective) + ' €', 'average cost of a day'], ['Saved', f1(rb.objective - rt.objective) + ' €', `per day, likely between ${f1(-rt.vs.high)} and ${f1(-rt.vs.low)} €`]].map(x => `<div><span>${x[0]}</span><b>${x[1]}</b><span class="note">${x[2]}</span></div>`).join('');
+    const eq = s3.day_means[T].filter((v, i) => v === s3.day_means[dec.tuned][i]).length;
+    $('storykey').innerHTML = `<span><i style="--c:${col(dec.tuned)};border-radius:0"></i>Tuned PSO cheaper: ${dec.days_won} days</span><span><i style="--c:var(--segment);border-radius:0"></i>Basic PSO cheaper: ${dec.days - dec.days_won - eq} days</span>`;
+    fit($('storychart'), w => dayBars(w, dec.tuned));
+    $('sharebars').innerHTML = [[dec.tuned, rt], [T, rb]].map(([m, r]) => `<span>${esc(lab(m))}</span><div class="st" data-tip="${esc(lab(m))}\nswarm ${pc(r.share)}\nfinal clean-up ${pc(1 - r.share)}"><i style="--c:${col(m)};width:${100 * r.share}%"></i><i style="width:${100 - 100 * r.share}%"></i></div><span></span><span class="note"><b>${pc(r.share)}</b> found by the swarm, ${pc(1 - r.share)} by the final clean-up</span>`).join('');
+    $('sharenote').textContent = 'The swarm part includes a quick check of the stop order inside each trip, which belongs to pricing a plan. Days on which the starting plan breaks the 16 hour limit are left out here, because repairing them would push the swarm part close to 100 %.';
+    $('unknownlist').innerHTML = [`<b>New days.</b> The final test on 100 days that nobody has used yet is ${D.test_started ? 'under way' : 'still to come'}.`,
+      '<b>Learning switched off.</b> The same test will also show what Tuned PSO can do when its plans cannot learn from each other. The gap is the value of the swarm.',
+      '<b>The best possible plan.</b> Nobody knows the cheapest plan for these days, so we know how much we improved, not how much is left.',
+      `<b>The best possible setting.</b> We tried ${Object.keys(S).length} of 135 settings.${run ? ` The runner-up is only ${f1(run.vs.mean - rt.vs.mean)} € behind, which is too close to call.` : ''}`].map(x => `<li>${x}</li>`).join('');
+    $('gltuned').textContent = `The setting adopted by this tuning: copies ${D.modes[t.mode]}, learning strength ${t.c}, own random changes ${t.inertia}, swarm ${t.swarm}.`;
+    $('glrunner').textContent = run ? `The other finalist: ${S[run.name].detail}.` : '';
+  }
+}
+if (dec && dec.adopted) {
+  const t = S[dec.tuned], b = S[T], was = (k, show = x => x) => t[k] === b[k] ? 'same as Basic PSO' : `Basic PSO: ${show(b[k])}`;
+  $('tunedbox').hidden = false;
+  $('tunedvals').innerHTML = [['What is copied', t.mode === 'trips' ? '1 to 4 whole trips' : D.modes[t.mode], was('mode', x => D.modes[x])], ['Swarm size', t.swarm + ' plans', was('swarm', x => x + ' plans')],
+    ['Learning strength (c1 = c2)', t.c, was('c')], ['Own random changes (inertia)', t.inertia, was('inertia')]].map(h => `<div><dt>${h[0]}</dt><dd>${h[1]}</dd><small>${h[2]}</small></div>`).join('');
+}
+
+/* decision rule */
+{
+  const L = dec ? rowOf(s3, dec.candidate) : lead, item = (state, text) => `<li><b class="${state === 'Met' ? 'good' : state === 'Not met' ? 'bad' : ''}">${state}</b><span>${text}</span></li>`;
+  let h = `<p>The rule, fixed before the results: a finalist becomes the new default only if it meets all three points on the 80 days of the final round.</p><ul class="check">`;
+  if (L) {
+    h += item(dec ? (dec.mean_difference < 0 ? 'Met' : 'Not met') : 'So far', `Cheaper on average than Basic PSO: ${sg(dec ? dec.mean_difference : L.vs.mean)} € per day.`);
+    h += item(dec ? (dec.p < 0.05 ? 'Met' : 'Not met') : 'Pending', dec ? `Wilcoxon p below 0.05: p = ${dec.p < 0.0001 ? dec.p.toExponential(1) : dec.p.toFixed(4)}, over ${dec.days} day means.` : 'Wilcoxon p below 0.05. Calculated once, when all 80 days are done.');
+    h += item(dec ? (dec.swarm_share >= 0.85 ? 'Met' : 'Not met') : 'So far', `Swarm share at least 85 %: ${pc(L.share)} without the heavy days. The automatic rule uses the raw sum, ${pc(dec ? dec.swarm_share : L.share_raw)}, which is inflated by them (see Read with care).`);
+  }
+  h += '</ul>';
+  const other = ranked.find(r => r.name !== (L && L.name));
+  if (other) h += `<p>The other finalist, ${dot(other.name)}<b>${esc(lab(other.name))}</b>, is at ${sg(other.vs.mean)} € per day and wins ${other.vs.wins} of ${other.vs.n} days. The two finalists are ${f1(Math.abs(other.vs.mean - L.vs.mean))} € apart.</p>`;
+  h += `<p class="note">${D.test_started ? 'The final test on the 100 unused days has been started.' : 'The final test on the 100 unused days (5001 to 5100) has not been started. It waits for an order.'}</p>`;
+  $('rulebox').innerHTML = h;
+}
+
+/* method */
+{
+  const dd = D.decisions, names = a => (a || []).map(m => esc(lab(m))).join('; ');
+  const res = {
+    tune_trip_r1: dd.best_mode && `Best way of copying: <b>${D.modes[dd.best_mode]}</b>, second: <b>${D.modes[dd.second_mode]}</b>.`,
+    tune100_stage1: dd.stage2_settings && `Went on: ${names(dd.stage2_settings.filter(m => m !== T))}.${dd.combination ? ` The combination of the values that helped is <b>${esc(lab(dd.combination))}</b>.` : ''}`,
+    tune100_stage2: dd.finalists && `Finalists: <b>${names(dd.finalists)}</b>.`,
+    tune100_stage3: dec ? `${dec.adopted ? 'Adopted' : 'Not adopted'}: <b>${esc(lab(dec.candidate))}</b>.` : `Running: ${s3.finished_runs} of ${s3.expected_runs} runs.` };
+  $('steps').innerHTML = D.stages.map(s => `<div class="step"><h3>${s.title}</h3><div><p>${s.why}</p><p class="note">${s.settings.length} settings × ${s.n_days} days × ${D.seeds.length} seeds = ${s.expected_runs.toLocaleString('en-US')} runs on ${s.days}. Finished: ${s.finished_runs.toLocaleString('en-US')}, failed: ${s.failed_runs}. ${s.cpu_hours.toFixed(1)} h of computer time.</p><p>${res[s.id] || ''}</p></div></div>`).join('')
+    + `<div class="step"><h3>Test</h3><div><p>The tuned version, and Basic PSO if it changed, once on 100 unused days with five seeds. Learning switched off on the first 20 days.</p><p class="note">${D.test_started ? 'Started.' : 'Not started.'}</p></div></div>`;
+  const parts = [['Round 2', 8, '--snap'], ['Round 3', 12, '--trip'], ['Final round', 80, '--segment'], ['Test, 100 unused days', 100, '--mark']];
+  $('daymap').innerHTML = parts.map(([n, k, c]) => (k === 100 ? '<b></b>' : '') + `<i style="--c:var(${c})" data-tip="${n}"></i>`.repeat(k)).join('');
+  $('daykey').innerHTML = parts.map(([n, k, c]) => `<span><i style="--c:var(${c});border-radius:0"></i>${n}${k < 100 ? ': ' + k + ' days' : ''}</span>`).join('');
+}
+
+/* forest of differences */
+function forest(items) {
+  const lo = Math.min(0, ...items.map(i => i.low)), hi = Math.max(0, ...items.map(i => i.high));
+  const span = hi - lo || 1, a = lo - span * .04, w = span * 1.08, x = v => 100 * (v - a) / w;
+  const step = [1, 2, 5, 10, 20, 50].find(s => w / s <= 7) || 100, ticks = [];
+  for (let t = Math.ceil(a / step) * step; t <= a + w; t += step) ticks.push(t);
+  return '<div class="forest">' + items.map(i => `<div class="fr"><div>${i.label}</div><div class="track" data-tip="${esc(i.tip || '')}"><span class="zero" style="left:${x(0)}%"></span><span class="ci" style="--c:${i.color};left:${x(i.low)}%;width:${x(i.high) - x(i.low)}%"></span><span class="pt" style="--c:${i.color};left:${x(i.mean)}%"></span></div><div class="v"><b>${sg(i.mean)} €</b>&ensp;${i.wins}/${i.n} days</div></div>`).join('')
+    + `<div class="fr axis"><div></div><div class="track">${ticks.map(t => `<span style="left:${x(t)}%">${t > 0 ? '+' + t : t < 0 ? '−' + -t : '0'}</span>`).join('')}</div><div></div></div></div>`;
+}
+const tipOf = (l, v) => `${l}\n${sg(v.mean)} € per day\n95 % interval ${sg(v.low)} to ${sg(v.high)}\ncheaper on ${v.wins} of ${v.n} days`;
+const item = (m, v) => ({label: dot(m) + esc(lab(m)), color: col(m), tip: tipOf(lab(m), v), ...v});
+
+/* good values */
+const KN = {c: 'learning', inertia: 'own changes', swarm: 'swarm'};
+const word = v => v.high < 0 ? '<b class="good">helps</b>' : v.low > 0 ? '<b class="bad">hurts</b>' : 'no clear difference';
+{
+  const cell = v => v ? `${sg(v.mean)} <span class="note">(${sg(v.low)} to ${sg(v.high)})</span>` : '–';
+  $('modetab').innerHTML = table(['Way of copying', 'Round 1, 4 days', 'Round 2, 8 days', 'Round 3, 12 days', ['Best setting of this kind', 'l']], ['snap', 'trips', 'mixed', 'trip'].map(m => {
+    const n = setName(m), g = id => { const r = rowOf(st(id), n); return r && r.vs };
+    let best = null; D.stages.forEach(s => s.rows.forEach(r => { if (r.vs && S[r.name].mode === m) { if (!best || s.n_days > best.s.n_days || (s === best.s && r.vs.mean < best.r.vs.mean)) best = {s, r} } }));
+    return tr([dot(n) + D.modes[m], cell(g('tune_trip_r1')), cell(g('tune100_stage1')), cell(g('tune100_stage2')), [`${esc(lab(best.r.name))}: ${sg(best.r.vs.mean)} € in ${best.s.title}, won ${best.r.vs.wins} of ${best.r.vs.n} days, ${word(best.r.vs)}`, 'l']]);
+  })) ;
+  let h = '', sh = [];
+  for (const s of D.stages) if (s.effects && s.effects.length) {
+    h += `<h3 style="margin:14px 0 8px">${s.title}, ${s.compared_days.length} days</h3>` + forest(s.effects.map(e => { const l = `${D.modes[e.mode]}: ${KN[e.knob]} ${e.value}`; return {...e, label: `<span class="dot" style="--c:var(--${e.mode})"></span>${l}`, color: `var(--${e.mode})`, tip: tipOf(l, e)} }));
+  }
+  $('effects').innerHTML = h;
+  const e1 = (st('tune100_stage1').effects || []), clear = e1.filter(e => e.high < 0), worse = e1.filter(e => e.low > 0), open = e1.filter(e => e.low <= 0 && e.high >= 0);
+  const li = a => a.map(e => `${D.modes[e.mode]} with ${KN[e.knob]} ${e.value} (${sg(e.mean)} €)`).join(', ') || 'none';
+  sh.push('<b>How to read this:</b> "clearly" means that the 95 % interval does not contain 0.', `<b>Clearly good single changes:</b> ${li(clear)}.`, `<b>Clearly weak single changes:</b> ${li(worse)}.`, `<b>No clear difference on 8 days:</b> ${li(open)}.`);
+  const r1 = st('tune_trip_r1').rows, bad = r1.filter(r => r.vs && r.vs.low > 0);
+  if (bad.length) sh.push(`<b>Weak ways of copying:</b> ${bad.map(r => `${lab(r.name)} (${sg(r.vs.mean)} €)`).join(', ')} in Round 1.`);
+  const s2 = st('tune100_stage2').rows.filter(r => r.vs);
+  sh.push(`<b>On the 12 new days of round 3,</b> ${s2.filter(r => r.vs.high < 0).length} of ${s2.length} candidates are clearly cheaper than Basic PSO.`);
+  if (ranked.length) sh.push(`<b>On the ${s3.compared_days.length} days of the final round,</b> ${ranked.map(r => `${lab(r.name)} is at ${sg(r.vs.mean)} € (${word(r.vs)})`).join(' and ')}.`);
+  $('short').innerHTML = sh.map(x => `<li>${x}</li>`).join('');
+}
+
+/* stages */
+let cur = D.stages.length - 1, sortKey = 'objective', sortUp = true;
+const COLS = [['name', 'Setting', r => dot(r.name) + esc(lab(r.name))], ['runs', 'Runs', r => r.runs], ['objective', 'Cost €', r => f1(r.objective)], ['vs', 'vs Basic PSO €', r => r.vs ? sg(r.vs.mean) : '–'],
+  ['ci', '95 % interval', r => r.vs ? `${sg(r.vs.low)} to ${sg(r.vs.high)}` : '–'], ['wins', 'Days won', r => r.vs ? `${r.vs.wins}/${r.vs.n}` : '–'], ['cost', 'Real cost €', r => f1(r.cost)], ['penalty', 'Penalty €', r => r.penalty.toFixed(2)],
+  ['median', 'Median €', r => f1(r.median)], ['best', 'Best run €', r => f1(r.best)], ['worst', 'Worst run €', r => f1(r.worst)], ['best_of_5', 'Best of 5 €', r => f1(r.best_of_5)], ['spread', 'Seed spread', r => r.spread.toFixed(1) + ' %'],
+  ['share', 'Swarm share', r => pc(r.share)], ['feasible', 'Hard rules kept', r => pc(r.feasible)], ['seconds', 'Seconds', r => r.seconds.toFixed(0)]];
+const val = (r, k) => k === 'name' ? lab(r.name) : k === 'vs' ? (r.vs ? r.vs.mean : 0) : k === 'ci' ? (r.vs ? r.vs.low : 0) : k === 'wins' ? (r.vs ? r.vs.wins : -1) : r[k];
+function showStage() {
+  const s = D.stages[cur];
+  $('stagetabs').innerHTML = D.stages.map((x, i) => `<button id="tab${i}" aria-pressed="${i === cur}">${x.title}</button>`).join('');
+  D.stages.forEach((_, i) => $('tab' + i).onclick = () => { cur = i; showStage(); $('tab' + i).focus() });
+  const rows = [...s.rows].sort((a, b) => { const x = val(a, sortKey), y = val(b, sortKey); return (x < y ? -1 : x > y ? 1 : 0) * (sortUp ? 1 : -1) });
+  const d = s.rows.filter(r => r.vs);
+  $('stagebox').innerHTML = `<p>${s.why} ${s.settings.length} settings, ${s.compared_days.length} compared days (${s.days}), ${D.seeds.length} seeds.${s.complete ? '' : ' <b>Still running:</b> only days finished by every setting are compared.'}</p>`
+    + `<h3>Difference to Basic PSO, € per day</h3><p class="note">Left of the line is cheaper. The bar is the 95 % interval over the days.</p>${d.length ? forest(d.map(r => item(r.name, r.vs))) : ''}`
+    + `<h3>All numbers</h3><p class="note">Press a column name to sort.</p><div class="scroll"><table>${'<thead><tr>' + COLS.map(c => `<th><button data-k="${c[0]}">${c[1]}${c[0] === sortKey ? (sortUp ? ' ▲' : ' ▼') : ''}</button></th>`).join('') + '</tr></thead><tbody>' + rows.map(r => tr(COLS.map(c => c[2](r)), r.name === T ? 'hit' : '')).join('') + '</tbody>'}</table></div>`;
+  $('stagebox').querySelectorAll('th button').forEach(b => b.onclick = () => { const k = b.dataset.k; sortUp = k === sortKey ? !sortUp : true; sortKey = k; showStage() });
+}
+showStage();
+{
+  const all = Object.keys(S).filter(m => m !== T), g = (s, m) => { const r = rowOf(s, m); return r && r.vs };
+  const key = m => { for (let i = D.stages.length - 1; i >= 0; i--) { const v = g(D.stages[i], m); if (v) return (D.stages.length - i) * 1000 + v.mean } return 1e9 };
+  all.sort((a, b) => key(a) - key(b));
+  const max = Math.max(...D.stages.flatMap(s => s.rows.filter(r => r.vs).map(r => Math.abs(r.vs.mean))), 1);
+  $('matrix').innerHTML = '<thead><tr><th>Setting</th>' + D.stages.map(s => `<th>${s.title}<br>${s.compared_days.length} days</th>`).join('') + '</tr></thead><tbody>' + all.map(m => `<tr><td>${dot(m)}${esc(lab(m))}</td>` + D.stages.map(s => { const v = g(s, m); return v ? `<td style="background:rgba(var(--${v.mean < 0 ? 'good' : 'bad'}-wash),${(.08 + .42 * Math.abs(v.mean) / max).toFixed(2)})" data-tip="${esc(tipOf(lab(m), v))}">${sg(v.mean)}</td>` : '<td></td>' }).join('') + '</tr>').join('') + '</tbody>';
+}
+
+
+
+/* finalists */
+let fin = L ? L.name : null;
+if (L) {
+  const days = s3.compared_days;
+  $('finnote').textContent = `Final round, ${days.length} days × 5 seeds.${s3.complete ? '' : ' Not finished, the numbers can still change.'}`;
+  const drawDays = w => dayBars(w, fin);
+  const go = fit($('daychart'), drawDays);
+  const pick = () => {
+    $('fintabs').innerHTML = ranked.map((r, i) => `<button id="fin${i}" aria-pressed="${r.name === fin}">${esc(lab(r.name))}</button>`).join('');
+    ranked.forEach((r, i) => $('fin' + i).onclick = () => { fin = r.name; pick(); go(); $('fin' + i).focus() });
+    const v = rowOf(s3, fin).vs; $('dayhead').textContent = `${lab(fin)} minus Basic PSO: cheaper on ${v.wins} of ${v.n} days`;
+  };
+  pick();
+  const ms = [...ranked.map(r => r.name), T], X = D.curve_x;
+  const end = m => s3.curves[m][X.length - 1];
+  const have = ms.filter(m => s3.curves && s3.curves[m]);
+  $('curvekey').innerHTML = have.map(m => `<span>${dot(m)}${esc(lab(m))}: ${f1(end(m))} € at the end</span>`).join('');
+  if (have.length) fit($('curve'), w => {
+    const H = 300, l = 52, r = 14, t = 10, b = 40, i0 = 1, vs = have.flatMap(m => s3.curves[m].slice(i0)), lo = Math.floor(Math.min(...vs) / 10) * 10, hi = Math.ceil(Math.max(...vs) / 10) * 10;
+    const x = v => l + (v - X[i0]) / (20000 - X[i0]) * (w - l - r), y = v => t + (hi - v) / (hi - lo) * (H - t - b); let s = '';
+    for (let k = lo; k <= hi; k += 10) s += `<line x1="${l}" x2="${w - r}" y1="${y(k)}" y2="${y(k)}" stroke="var(--line)"/><text x="${l - 8}" y="${y(k) + 4}" text-anchor="end">${k.toLocaleString('en-US')}</text>`;
+    for (const k of [5000, 10000, 15000, 20000]) s += `<text x="${x(k)}" y="${H - 20}" text-anchor="${k === 20000 ? 'end' : 'middle'}">${k.toLocaleString('en-US')}</text>`;
+    s += `<text x="${l}" y="${H - 3}">plans scored</text>`;
+    have.forEach(m => s += `<path d="M${s3.curves[m].map((v, i) => i < i0 ? null : `${x(X[i]).toFixed(1)},${y(v).toFixed(1)}`).filter(Boolean).join('L')}" fill="none" stroke="${col(m)}" stroke-width="2.2"${m === T ? ' stroke-dasharray="6 4"' : ''}/>`);
+    const u = (w - l - r) / (X.length - i0);
+    X.forEach((v, i) => { if (i >= i0) s += `<rect x="${x(v) - u / 2}" y="${t}" width="${u}" height="${H - t - b}" fill="transparent" data-tip="${v.toLocaleString('en-US')} plans scored${have.map(m => `\n${lab(m)}: ${f1(s3.curves[m][i])} €`).join('')}"/>` });
+    return `<svg width="${w}" height="${H}" role="img" aria-label="Mean cost during a run">${s}</svg>`;
+  });
+  else $('curve').textContent = 'The curve file is being written by the running round.';
+  $('seedtab').innerHTML = table(['Setting', ...D.seeds.map(s => 'Seed ' + s), 'Best of 5'], ms.map(m => tr([dot(m) + esc(lab(m)), ...s3.seed_means[m].map(f1), f1(rowOf(s3, m).best_of_5)], m === T ? 'hit' : '')));
+  $('sharetab').innerHTML = table(['Setting', 'Start plan', 'Swarm', 'Polish', 'Share', 'Raw share'], ms.map(m => { const r = rowOf(s3, m); return tr([dot(m) + esc(lab(m)), f1(r.start), '−' + f1(r.swarm_gain), '−' + f1(r.polish), pc(r.share), pc(r.share_raw)], m === T ? 'hit' : '') }));
+  $('daytab').innerHTML = table(['Day', ...ms.map(m => esc(lab(m))), ...ranked.map(r => esc(lab(r.name)) + ' − Basic PSO')], days.map((d, i) => tr([d.replace('day_', '') + (s3.heavy_days.includes(d) ? ' (heavy)' : ''), ...ms.map(m => f1(s3.day_means[m][i])), ...ranked.map(r => { const v = s3.day_means[r.name][i] - s3.day_means[T][i]; return [sg(v), v < 0 ? 'good' : 'bad'] })])));
+}
+
+/* caveats */
+{
+  const n = Object.keys(S).length, c = [
+    `<b>Heavy days.</b> On days ${s3.heavy_days.map(d => d.replace('day_', '')).join(', ')} the best start plan breaks the 16 h day with some or all seeds (with seed 1: 17.2 h on 8037, 16.0 h on 8059, 16.1 h on 8100), so its score contains a very large penalty (up to about 93,000 €). The swarm repairs it in every run. That one step fills the raw swarm share, so this page shows the share without those days. The cost comparison uses final costs and keeps them.`,
+    `<b>The early rounds are noisy.</b> With 8 days the intervals are wide, and with 14 settings some look good by luck. That is why only the 80 new days of the final round decide.`,
+    `<b>Not every combination was tried.</b> ${n} of 135 possible settings were tested. For example, several trips with own changes 0.4 was never run, because the plan gave the second way of copying only three variants. The tuned setting is the best of those tested, not proven to be the best possible.`,
+    `<b>Same addresses.</b> All days use the same 250 addresses with different orders, so the result holds for this customer set.`,
+    `<b>No known optimum.</b> The numbers show the improvement over Basic PSO. They do not show the distance to the best possible plan.`,
+    `<b>The swarm share includes 2-opt.</b> Scoring a plan includes one pass of 2-opt inside each trip. The cleaner test is to switch the learning off, which is part of the final test and has not been done for the new settings yet.`,
+    `<b>Cost includes soft penalties.</b> The soft rules (10 to 50 customers per trip, 10 % volume reserve) add a small penalty to the cost, up to a few € per plan. Real cost and penalty are listed separately.`,
+    `<b>The memetic method is left out.</b> It was dropped before the tuning. Twelve runs that were already queued in Round 1 are not shown here.`,
+    `<b>The rules changed before the results.</b> The rounds, the two sets of 100 days and the five seeds replaced a smaller plan while Round 1 was running. Only single lines of its log had been seen. All changes are dated in the rules below.`,
+    `<b>One restart.</b> The pipeline was restarted once at 10:39 on 29 November to add a pause before the test. Finished runs were kept, interrupted ones were repeated, and the same choices came out again.`,
+    `<b>Feasibility</b> is the solver's own check. ${infeas === 0 ? `All ${totalRuns.toLocaleString('en-US')} final plans pass it.` : `${infeas} plans fail it.`} The tuning runs did not save their routes; the final test will, and an independent evaluator will check them.`];
+  $('caveats').innerHTML = c.map(x => `<li>${x}</li>`).join('');
+}
+
+/* every run */
+{
+  const names = Object.keys(S), opts = a => a.map(([v, t]) => `<option value="${v}">${esc(t)}</option>`).join('');
+  $('filters').innerHTML = `<label for="fs">Round<select id="fs"><option value="">All</option>${opts(D.stages.map((s, i) => [i, s.title]))}</select></label><label for="fm">Setting<select id="fm"><option value="">All</option>${opts(names.map((m, i) => [i, lab(m)]))}</select></label><label for="fd">Day<select id="fd"><option value="">All</option>${opts([...new Set(D.runs.map(r => r[2]))].sort().map(d => [d, d]))}</select></label><label for="fe">Seed<select id="fe"><option value="">All</option>${opts(D.seeds.map(s => [s, s]))}</select></label><label for="fo">Order<select id="fo"><option value="run">As run</option><option value="cheap">Cheapest first</option><option value="dear">Most expensive first</option></select></label>`;
+  let pg = 0; const size = 25;
+  const show = () => {
+    const [a, b, c, d, o] = ['fs', 'fm', 'fd', 'fe', 'fo'].map(i => $(i).value);
+    const r = D.runs.filter(x => (a === '' || x[0] == a) && (b === '' || x[1] == b) && (c === '' || x[2] === c) && (d === '' || x[3] == d));
+    if (o !== 'run') r.sort((x, y) => (o === 'cheap' ? 1 : -1) * (x[4] + x[5] - y[4] - y[5]));
+    const pages = Math.max(1, Math.ceil(r.length / size)); pg = Math.min(pg, pages - 1);
+    $('runsum').textContent = r.length ? `${r.length.toLocaleString('en-US')} runs, mean cost ${f1(r.reduce((s, x) => s + x[4] + x[5], 0) / r.length)} €. Page ${pg + 1} of ${pages}.` : 'No runs match these filters.';
+    $('runtab').innerHTML = table(['Setting', ['Round', 'l'], 'Day', 'Seed', 'Cost €', 'Real cost €', 'Penalty €', 'Start plan €', 'Swarm gain €', 'Polish gain €', 'Seconds'], r.slice(pg * size, (pg + 1) * size).map(x => tr([dot(names[x[1]]) + esc(lab(names[x[1]])), [D.stages[x[0]].title, 'l'], x[2], x[3], (x[4] + x[5]).toFixed(2), x[4].toFixed(2), x[5].toFixed(2), f1(x[6]), f1(x[7]), f1(x[8]), x[9]])));
+    $('pager').innerHTML = `<button id="pp"${pg ? '' : ' disabled'}>Previous</button><button id="pn"${pg < pages - 1 ? '' : ' disabled'}>Next</button>`;
+    $('pp').onclick = () => { pg--; show() }; $('pn').onclick = () => { pg++; show() };
+  };
+  ['fs', 'fm', 'fd', 'fe', 'fo'].forEach(i => $(i).onchange = () => { pg = 0; show() });
+  show();
+}
+
+/* record */
+$('settab').innerHTML = table(['Setting', ['Name in the code', 'l'], ['Copies', 'l'], 'c1 = c2', 'Chance of a pull', 'Inertia', 'Swarm', 'Iterations', ['Rounds played', 'l']], Object.values(S).map(x => tr([dot(x.name) + esc(x.label) + (x.label === x.detail ? '' : ` <span class="note">(${esc(x.detail)})</span>`), [`<code>${x.name}</code>`, 'l'], [x.mode, 'l'], x.c, (100 * x.pull).toFixed(0) + ' %', x.inertia, x.swarm, x.iterations, [D.stages.filter(s => s.settings.includes(x.name)).map(s => s.title).join(', '), 'l']], x.name === T ? 'hit' : '')));
+$('rules').textContent = D.rules; $('log').textContent = D.log; $('json').textContent = JSON.stringify(D.decisions, null, 1);
+$('env').textContent = `Python ${D.python}, 8 processor threads, 7 runs at a time.`;
+$('nav').innerHTML = [...document.querySelectorAll('#story:not([hidden]) section[data-nav]')].map(x => `<a href="#${x.id}">${x.dataset.nav}</a>`).join('') + '<a href="#full">Full details</a>';
+$('fullnav').innerHTML = [...document.querySelectorAll('#full section[data-nav]')].map(x => `<a href="#${x.id}" style="color:inherit">${x.dataset.nav}</a>`).join('');
+const openFor = () => { const t = location.hash && document.getElementById(location.hash.slice(1)); const f = $('full'); if (t && f.contains(t)) { f.open = true; t.scrollIntoView() } };
+addEventListener('hashchange', openFor); openFor();
+</script>

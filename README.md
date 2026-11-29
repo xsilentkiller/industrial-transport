@@ -58,7 +58,7 @@ python main.py --mode tests       # the same
 Useful options:
 
 ```powershell
-python main.py --mode pso --swarm 40 --evaluations 20000 --seed 42   # the defaults
+python main.py --mode pso --swarm 80 --evaluations 20000 --seed 42   # the defaults
 python main.py --mode pso --time-limit 60
 python main.py --mode pso --method memetic        # the memetic random-key PSO instead
 python main.py --mode pso --method memetic --swarm 30 --iterations 120   # its own options
@@ -433,11 +433,11 @@ not swarm):
 
 ```mermaid
 flowchart TD
-    A["Build 40 start plans<br/>simple heuristics, lightly shuffled"] --> B
+    A["Build 80 start plans<br/>simple heuristics, lightly shuffled"] --> B
     B["Move every plan<br/>mutate, then learn from the bests"] --> C["Score the plan<br/>Split, assign vans, 2-opt"]
     C --> D["Update the memory<br/>own best, swarm best"]
     D --> E{"20,000 plans<br/>scored?"}
-    E -- "no: next of 499 rounds" --> B
+    E -- "no: next of 249 rounds" --> B
     E -- yes --> F["Final polish, once<br/>150 local search moves"]
     F --> G["Best feasible plan"]
     classDef swarm fill:#e4e0fb,stroke:#534ab7,color:#26215c
@@ -448,7 +448,7 @@ flowchart TD
 
 1. **Particle** — a giant tour: one order of all 250 customers (a permutation).
    No random keys and no velocity vector.
-2. **Start** — 40 particles built from nearest neighbour, polar sweep,
+2. **Start** — 80 particles built from nearest neighbour, polar sweep,
    volume-aware sweep, volume-aware nearest neighbour and randomised nearest
    neighbour. The first four are used as they are, the others get 2-6 random
    changes.
@@ -456,8 +456,8 @@ flowchart TD
 4. **Score** — the tour becomes a real plan with one price (chart after that).
 5. **Remember** — the particle's own best tour and the swarm's best tour change
    only if the new plan is cheaper.
-6. **Repeat** until 20,000 plans are scored: 40 at the start, then 499 rounds
-   of 40.
+6. **Repeat** until 20,000 plans are scored: 80 at the start, then 249 rounds
+   of 80.
 7. **Polish once** — 150 random 2-opt, relocate and swap moves (kept only if
    cheaper), a last trip 2-opt and a re-decode.
 
@@ -476,15 +476,20 @@ flowchart TD
 ```
 
 A pull happens with probability `min(1, c * r)`, `r` uniform in 0-1, which is
-75 % on average for `c = 2`. **Relinking** copies a random block of the better
-tour into the same positions and keeps the other customers in the particle's
-order, so every customer stays in the tour exactly once:
+75 % on average for `c = 2`. **Relinking** copies 1 to 4 whole trips of the
+better plan. Each trip stays one piece and is placed between two trips of the
+particle, as close as possible to its place in the better tour. The other
+customers keep the particle's order, so every customer stays in the tour
+exactly once (`|` = end of a trip):
 
 ```text
-better tour (guide)   3 1 [7 5 2] 8 4 6     copy the block 7 5 2
-particle              1 2  3 4 5  6 7 8     the others in their order: 1 3 4 6 8
-new tour              1 3 [7 5 2] 4 6 8
+better plan (guide)   3 1 | [7 5 2] | 8 4 6     copy the trip 7 5 2
+particle              1 2 | 3 4 5 | 6 7 8       the others in their order: 1 | 3 4 | 6 8
+new tour              1 [7 5 2] 3 4 6 8         the trip sits between two own trips
 ```
+
+Before the tuning of 29 November 2026 a pull copied a random block, which often
+cut a trip in the middle (`relink="segment"`, still available).
 
 #### How one tour is scored
 
@@ -505,16 +510,19 @@ flowchart TD
 | Part | Before: Split-based random-key memetic PSO | Now: discrete PSO with path relinking |
 |---|---|---|
 | Particle | 250 decimal numbers, sorted to get a tour | the tour itself |
-| Movement | velocity (inertia 0.72, c1 = c2 = 1.49) | copying blocks from the own best and the swarm best (c1 = c2 = 2) |
+| Movement | velocity (inertia 0.72, c1 = c2 = 1.49) | copying whole trips from the own best and the swarm best (c1 = c2 = 2) |
 | Randomness | velocity and restarts | one swap or insert in 20 % of the steps |
-| Swarm size | 30 | 40 |
+| Swarm size | 30 | 80 |
 | Split and van assignment | yes | yes, the same decoder |
 | 2-opt inside trips while scoring | yes | yes |
 | Local search on the global best inside the loop | every round | **none** |
 | Final polish | yes | yes, once |
-| Improvement made in the swarm step | 2.9 % | **93.1 %** |
-| Cost when the swarm's learning is switched off | +13.9 EUR | **+63.5 EUR** |
-| Mean cost (21 days x 5 seeds) | **1,412 EUR** | 1,425 EUR (+0.9 %) |
+| Improvement made in the swarm step * | 2.9 % | **93.1 %** |
+| Cost when the swarm's learning is switched off * | +13.9 EUR | **+63.5 EUR** |
+| Mean cost (21 days x 5 seeds) * | **1,412 EUR** | 1,425 EUR (+0.9 %) |
+
+\* measured with Basic PSO, the settings before the tuning of 29 November 2026
+(random block, swarm 40). See Tuning below for Tuned PSO.
 
 In the first optimiser a small change of one random key could move a customer
 far across the tour, and local search made 97 % of the improvement. Now a move
@@ -524,9 +532,9 @@ keeps whole blocks of a good tour, so the particles learn from each other.
 2-opt inside each trip) and the final polish. Improvements found while scoring
 a particle, including its 2-opt, are credited to the swarm step (the 93.1 %
 above); the cleaner evidence is the test with the learning switched off, where
-all 30 runs got worse (see Method comparison). The first optimiser is still
-about 0.9 % cheaper on average, and that difference is statistically
-significant.
+all 30 runs got worse (see Method comparison). Against Basic PSO the first
+optimiser was about 0.9 % cheaper on average, and that difference is
+statistically significant. Tuned PSO has not been compared with it.
 
 Optional, off by default: ring neighbourhood, inertia schedule and restarts.
 They were tested and did not help (table in `src/pso_discrete.py`).
@@ -584,7 +592,12 @@ experiments/import_road.py          one-time import of the GA road file -> data/
 experiments/make_instances.py       straight-line benchmark instances -> instances/
 experiments/make_road_instances.py  road benchmark instances -> instances/, instances_osm/
 experiments/compare_methods.py      same-budget comparison of the methods -> comparison/
-experiments/b_variants.py           settings tried while tuning the discrete swarm
+experiments/b_variants.py           settings tried while tuning the discrete swarm (Basic_PSO, Tuned_PSO)
+experiments/make_osm_days.py        100 tuning and 100 test days -> cache/osm_days/
+experiments/tune_pipeline.py        the 100-day tuning (--test: the final test)
+experiments/tuning_report.py        its report -> output/tuning_result/, output/testing_result/
+experiments/tuning_page.py          its web page (template: tuning_page.html)
+experiments/evaluate_plan.py        independent judge of saved plans, no solver code
 experiments/tune_b_summary.py       summary table of the tuning runs
 experiments/instrumented_pso.py     the memetic PSO with a budget and credited improvements
 experiments/build_live_package.py   delivery days for live-simulator/ (solve, route, export)
@@ -603,6 +616,9 @@ tests/test_road.py               road mode, GA cross-check, OSM data, OSM pipeli
 tests/test_live_package.py       days for live-simulator
 tests/test_main_method.py        main.py --method swarm / memetic
 tests/test_pso_discrete.py       discrete swarm: moves, options, results
+tests/test_tune_pipeline.py      rules of the 100-day tuning
+tests/test_tuning_report.py      tuning report and web page
+tests/test_evaluate_plan.py      independent evaluator
 tests/test_pso_cluster.py        cluster-centre PSO
 tests/test_compare_methods.py    comparison: runs, resume, recorded settings
 tests/test_instrumented_pso.py   budgeted memetic PSO
@@ -618,13 +634,14 @@ cache/                           OSM map file, extract and routed pool (local, n
 live-simulator/                  React page that plays the days (own README)
 comparison/                      results of the method comparisons (main_v2 = latest)
 output/                          latest run: best_solution.json, route_geometry.json, report/
+output/tuning_result/            100-day tuning: index.html (web page), report, charts, all runs
 ```
 
 ---
 
 ## Verification and test results
 
-`python run_tests.py` runs all 169 tests (17 files) in about 50 s. All pass.
+`python run_tests.py` runs all 209 tests (20 files) in about 60 s. All pass.
 
 Hand-checked cases include:
 
@@ -689,7 +706,11 @@ the trip-level polish runs after the last PSO iteration.
 Dataset: 250 customers, 5 vehicles, total demand **5,265.18 kg / 123.98 m³**,
 total loading + unloading service time **2,525.6 min (42.1 h)**.
 
-Default configuration (`python main.py`): discrete swarm, 40 particles, 20,000
+The run below was made with Basic PSO, the default before 29 November 2026
+(`relink="segment"`, 40 particles). With today's defaults (Tuned PSO)
+`python main.py` reaches 1,457.01 EUR on `data/osm` with the same seed, feasible.
+
+Configuration of the run: discrete swarm, 40 particles, 20,000
 evaluations, inertia 0.2, `c1 = c2 = 2`, one mutation move, final local-search
 budget 150, no early stop and no time limit, seed 42. The settings were chosen
 on `instances_osm/road_tuning` (4 days), which is not part of the comparison
@@ -734,10 +755,11 @@ feasible.
 
 21 days (`data/osm` and the 20 `instances_osm/road_validation` days), seeds
 1-5, the same 20,000 evaluations each. All 270 runs, including the frozen ones,
-are feasible. `current` is the memetic method, `B_discrete` the discrete swarm.
+are feasible. `current` is the memetic method, `B_discrete` the discrete swarm as
+it was then (Basic PSO; Tuned PSO is not part of this comparison).
 Full report: `comparison/main_v2/report.html`.
 
-| 105 runs per method | Memetic random-key PSO | Discrete swarm |
+| 105 runs per method | Memetic random-key PSO | Discrete swarm (Basic PSO) |
 |---|---:|---:|
 | Mean cost | **1,412.34 EUR** | 1,425.46 EUR (+0.93 %) |
 | Median cost | **1,408.46 EUR** | 1,431.47 EUR (+1.63 %) |
@@ -761,6 +783,41 @@ Full report: `comparison/main_v2/report.html`.
 The discrete swarm is the default because the project is about swarm
 intelligence; it pays about 1 % of cost on average for a search that the swarm
 really carries.
+
+---
+
+## Tuning on 100 days (29 November 2026)
+
+**Basic PSO** is the discrete swarm before this tuning, **Tuned PSO** the same
+algorithm with the best settings found. Only two values changed:
+
+| Value | Basic PSO | Tuned PSO (default) |
+|---|---|---|
+| What a pull copies (`relink`) | a random block (`segment`) | **1 to 4 whole trips (`trips`)** |
+| Swarm size | 40 | **80** |
+| Learning strength `c1 = c2` | 2 | 2 |
+| Inertia | 0.2 | 0.2 |
+
+17 settings, 2,280 runs, five seeds on every day. The two best settings of the
+earlier rounds met Basic PSO on 80 tuning days that had not been used to pick
+them (400 runs per setting):
+
+| | Basic PSO | Tuned PSO |
+|---|---:|---:|
+| Mean cost per day | 1,433.5 EUR | **1,418.3 EUR (-15.2, -1.1 %)** |
+| Days won | 9 | **71** of 80 |
+| Improvement made in the swarm step | 93.1 % | **96.1 %** |
+
+Wilcoxon signed-rank test over the 80 day means: p = 1.9e-11. The runner-up
+(`snap`, swarm 80, inertia 0.4) is 1.7 EUR behind, which is not a clear
+difference (p = 0.58). The swarm shares leave out three days on which a start
+plan breaks the 16 h day; the costs include them. The final test on 100 unused
+days (5001-5100), with the learning switched off on 20 of them, has not been
+run yet.
+
+Rules written before the results:
+`docs/superpowers/specs/2026-11-29-trip-relinking-design.md`. Everything else:
+`output/tuning_result/index.html`.
 
 ---
 

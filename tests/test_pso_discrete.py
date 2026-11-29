@@ -19,8 +19,11 @@ from src.pso_discrete import (
     DiscretePSO,
     DiscretePSOConfig,
     mutate_tour,
+    place_block,
     relink_tour,
+    relink_trips,
     ring_neighbours,
+    trip_spans,
 )
 
 N = 250
@@ -29,6 +32,7 @@ SMALL = DiscretePSOConfig(
     seed=1,
     max_evaluations=300,
     final_local_search_budget=30,
+    relink="segment",      # Basic PSO; the fingerprints below were recorded with it
 )
 
 
@@ -217,6 +221,66 @@ class TestDiscretePSOBehaviour(unittest.TestCase):
         self.assertEqual(res.iterations_run, 2)
 
 
+class TestTripRelinking(unittest.TestCase):
+    """Relinking that copies whole trips of the guide (the default since 2026-11-29)."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.data = load_problem("data/osm")
+        cls.cfg = replace(SMALL, max_evaluations=120, final_local_search_budget=10)
+
+    def test_trip_spans(self):
+        self.assertEqual(trip_spans([5, 3, 1, 2, 4], [{1, 2, 4}, {5, 3}]), [(0, 2), (2, 5)])
+
+    def test_block_goes_to_a_trip_border(self):
+        # own trips: 1 2 3 | 4 5 6 | 7 8; the copied trip 5 1 starts at index 4 in the guide
+        own = {1: 0, 2: 0, 3: 0, 4: 1, 5: 1, 6: 1, 7: 2, 8: 2}
+        new, trips = place_block([1, 2, 3, 4, 5, 6, 7, 8], [5, 1], 4, own)
+        self.assertEqual(new, [2, 3, 4, 6, 5, 1, 7, 8])
+        self.assertEqual(trips[5], trips[1])
+        self.assertNotIn(trips[5], {own[c] for c in (2, 3, 4, 6, 7, 8)})
+
+    def test_every_customer_stays_exactly_once(self):
+        rng = np.random.default_rng(3)
+        for mode in ("trip", "trips", "snap"):
+            for _ in range(50):
+                tour = list(rng.permutation(np.arange(1, 31)))
+                guide = list(rng.permutation(np.arange(1, 31)))
+                spans = [(0, 7), (7, 15), (15, 24), (24, 30)]
+                own = {int(c): i // 10 for i, c in enumerate(tour)}
+                out, trips = relink_trips(tour, guide, spans, own, rng, mode)
+                self.assertEqual(sorted(out), list(range(1, 31)))
+                self.assertEqual(set(trips), set(out))
+
+    def test_trip_mode_copies_one_guide_trip_unbroken(self):
+        rng = np.random.default_rng(0)
+        guide = [4, 2, 6, 1, 5, 3]
+        out, _ = relink_trips([1, 2, 3, 4, 5, 6], guide, [(0, 3), (3, 6)], dict.fromkeys(guide, 0), rng, "trip")
+        text = " ".join(map(str, out))
+        self.assertTrue("4 2 6" in text or "1 5 3" in text)
+
+    def test_snap_keeps_the_guide_positions(self):
+        rng = np.random.default_rng(1)
+        guide = [4, 2, 6, 1, 5, 3]
+        out, _ = relink_trips([1, 2, 3, 4, 5, 6], guide, [(0, 2), (2, 4), (4, 6)], dict.fromkeys(guide, 0), rng, "snap")
+        self.assertTrue(any(out[a:b] == guide[a:b] for a, b in ((0, 2), (2, 4), (4, 6))))
+
+    def test_runs_are_valid_and_deterministic(self):
+        for mode in ("trip", "trips", "snap", "mixed"):
+            cfg = replace(self.cfg, relink=mode)
+            a, b = DiscretePSO(self.data, cfg).run(), DiscretePSO(self.data, cfg).run()
+            self.assertEqual(a.best_score, b.best_score, mode)
+            seen = sorted(c for t in a.best_solution.trips for c in t.customers)
+            self.assertEqual(seen, list(range(1, 251)), mode)
+
+    def test_default_is_the_tuned_relinking(self):
+        self.assertEqual(DiscretePSOConfig().relink, "trips")
+
+    def test_unknown_mode_raises(self):
+        with self.assertRaises(ValueError):
+            DiscretePSO(self.data, replace(self.cfg, relink="nope"))
+
+
 class TestSwarmMechanisms(unittest.TestCase):
     """Opt-in ring topology, inertia schedule and restarts.
 
@@ -232,7 +296,7 @@ class TestSwarmMechanisms(unittest.TestCase):
     def test_tuned_defaults(self):
         cfg = DiscretePSOConfig()
         self.assertEqual((cfg.swarm_size, cfg.inertia, cfg.c1, cfg.c2, cfg.mutation_moves),
-                         (40, 0.2, 2.0, 2.0, 1))
+                         (80, 0.2, 2.0, 2.0, 1))
         self.assertEqual((cfg.topology, cfg.inertia_end, cfg.restart_after),
                          ("global", None, 0))
 

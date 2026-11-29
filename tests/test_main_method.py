@@ -47,6 +47,7 @@ class TestMethodChoice(unittest.TestCase):
         self.assertEqual(cfg["method"], "swarm")
         self.assertEqual((cfg["swarm_size"], cfg["c1"], cfg["c2"], cfg["mutation_moves"]),
                          (4, 2.0, 2.0, 1))
+        self.assertEqual(cfg["relink"], "trips")
         self.assertNotIn("local_search_interval", cfg)
         self.assertEqual(payload["check_errors"], [])
         customers = sorted(c for t in payload["best_solution"]["trips"] for c in t["customers"])

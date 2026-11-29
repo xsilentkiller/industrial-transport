@@ -184,7 +184,7 @@ def config_payload(method: str, cfg: DiscretePSOConfig | PSOConfig) -> dict:
     """The settings saved in best_solution.json."""
     names = ["swarm_size", "seed", "inertia", "c1", "c2"]
     if method == "swarm":
-        names += ["max_evaluations", "mutation_moves"]
+        names += ["max_evaluations", "mutation_moves", "relink"]
     else:
         names += ["iterations", "local_search_interval", "local_search_budget"]
     names += ["final_local_search_budget", "patience", "max_seconds"]
