@@ -598,6 +598,8 @@ experiments/tune_pipeline.py        the 100-day tuning (--test: the final test)
 experiments/tuning_report.py        its report -> output/tuning_result/, output/testing_result/
 experiments/tuning_page.py          its web page (template: tuning_page.html)
 experiments/evaluate_plan.py        independent judge of saved plans, no solver code
+experiments/trip_price.py           price per trip in the Split step, on tuning days
+experiments/benchmark_report.py     its report -> output/trip_price_result/
 experiments/tune_b_summary.py       summary table of the tuning runs
 experiments/instrumented_pso.py     the memetic PSO with a budget and credited improvements
 experiments/build_live_package.py   delivery days for live-simulator/ (solve, route, export)
@@ -619,6 +621,7 @@ tests/test_pso_discrete.py       discrete swarm: moves, options, results
 tests/test_tune_pipeline.py      rules of the 100-day tuning
 tests/test_tuning_report.py      tuning report and web page
 tests/test_evaluate_plan.py      independent evaluator
+tests/test_benchmark_report.py   report of the trip price runs
 tests/test_pso_cluster.py        cluster-centre PSO
 tests/test_compare_methods.py    comparison: runs, resume, recorded settings
 tests/test_instrumented_pso.py   budgeted memetic PSO
@@ -635,13 +638,15 @@ live-simulator/                  React page that plays the days (own README)
 comparison/                      results of the method comparisons (main_v2 = latest)
 output/                          latest run: best_solution.json, route_geometry.json, report/
 output/tuning_result/            100-day tuning: index.html (web page), report, charts, all runs
+output/testing_result/           final test on 100 unused days
+output/trip_price_result/        price per trip experiment
 ```
 
 ---
 
 ## Verification and test results
 
-`python run_tests.py` runs all 209 tests (20 files) in about 60 s. All pass.
+`python run_tests.py` runs all 217 tests (21 files) in about 60 s. All pass.
 
 Hand-checked cases include:
 
@@ -811,9 +816,26 @@ them (400 runs per setting):
 Wilcoxon signed-rank test over the 80 day means: p = 1.9e-11. The runner-up
 (`snap`, swarm 80, inertia 0.4) is 1.7 EUR behind, which is not a clear
 difference (p = 0.58). The swarm shares leave out three days on which a start
-plan breaks the 16 h day; the costs include them. The final test on 100 unused
-days (5001-5100), with the learning switched off on 20 of them, has not been
-run yet.
+plan breaks the 16 h day; the costs include them.
+
+**Final test (30 November 2026):** 100 unused days (5001-5100), five seeds:
+
+| | Basic PSO | Tuned PSO |
+|---|---:|---:|
+| Mean cost per day | 1,436.3 EUR | **1,421.0 EUR (-15.3, -1.1 %)** |
+| Days won | 16 | **84** of 100 |
+| Improvement made in the swarm step | 93.5 % | **96.0 %** |
+
+p = 8.6e-14. With the learning switched off (first 20 days) Tuned PSO costs
+74.5 EUR more per run, worse in 100 of 100 runs. The independent evaluator
+agrees with all 1,200 saved plans. Report: `output/testing_result/report.html`.
+
+**Price per trip (experiment, not adopted):** a price of 10 EUR per trip in the
+Split step, chosen on days 8001-8008, saves 18.8 EUR per day on days 8009-8020
+(9 of 12 days, p = 0.034). It never enters the cost. The start plans are already
+23.3 EUR cheaper, so the gain comes from the Split and not from the swarm. 90 s
+of local search on Tuned PSO plans (8 days) saves another 135.2 EUR (9.6 %).
+Report: `output/trip_price_result/report.html`.
 
 Rules written before the results:
 `docs/superpowers/specs/2026-11-29-trip-relinking-design.md`. Everything else:

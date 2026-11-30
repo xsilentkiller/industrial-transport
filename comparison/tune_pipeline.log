@@ -2889,3 +2889,622 @@ Saved comparison\tune100_stage3\report.html
 [607/1200] T_trips_c2_i0.2_s80 day_5061         seed 4: 1,387.41 EUR (obj 1,387.41)  197.84 s
 [608/1200] T_segment_c2_i0.2_s40 day_5061         seed 4: 1,422.49 EUR (obj 1,422.49)  206.32 s
 [609/1200] T_trips_c2_i0.2_s80 day_5061         seed 5: 1,400.99 EUR (obj 1,401.11)  206.65 s
+2026-11-29 22:47 tune_trip_r1: 5 settings x 4 days x 5 seeds, learning off on 0 days
+4 instance(s), methods ['B_c2m1s40', 'B_trip', 'B_trips', 'B_snap', 'B_mixed'], seeds [1, 2, 3, 4, 5], budget 20000: 100 runs (100 already done)
+Saved comparison\tune_trip_r1\report.html
+2026-11-29 22:47 tune_trip_r1: done, 100 runs
+2026-11-29 22:47 round 1: best mode snap, second trips
+2026-11-29 22:47 tune100_stage1: 14 settings x 8 days x 5 seeds, learning off on 0 days
+8 instance(s), methods ['T_segment_c2_i0.2_s40', 'T_snap_c2_i0.2_s40', 'T_snap_c1.5_i0.2_s40', 'T_snap_c3_i0.2_s40', 'T_snap_c2_i0.1_s40', 'T_snap_c2_i0.4_s40', 'T_snap_c2_i0.2_s20', 'T_snap_c2_i0.2_s80', 'T_trips_c2_i0.2_s40', 'T_trips_c3_i0.2_s40', 'T_trips_c2_i0.2_s80', 'T_segment_c3_i0.2_s40', 'T_segment_c2_i0.4_s40', 'T_segment_c2_i0.2_s80'], seeds [1, 2, 3, 4, 5], budget 20000: 560 runs (560 already done)
+Saved comparison\tune100_stage1\report.html
+2026-11-29 22:47 tune100_stage1: done, 560 runs
+2026-11-29 22:47 stage 1: T_segment_c2_i0.2_s40, T_snap_c2_i0.4_s40, T_trips_c2_i0.2_s40, T_trips_c3_i0.2_s40, T_snap_c2_i0.2_s80, T_trips_c2_i0.2_s80, T_snap_c2_i0.4_s80
+2026-11-29 22:47 tune100_stage2: 7 settings x 12 days x 5 seeds, learning off on 0 days
+12 instance(s), methods ['T_segment_c2_i0.2_s40', 'T_snap_c2_i0.4_s40', 'T_trips_c2_i0.2_s40', 'T_trips_c3_i0.2_s40', 'T_snap_c2_i0.2_s80', 'T_trips_c2_i0.2_s80', 'T_snap_c2_i0.4_s80'], seeds [1, 2, 3, 4, 5], budget 20000: 420 runs (420 already done)
+Saved comparison\tune100_stage2\report.html
+2026-11-29 22:47 tune100_stage2: done, 420 runs
+2026-11-29 22:47 stage 2: finalists T_snap_c2_i0.4_s80, T_trips_c2_i0.2_s80
+2026-11-29 22:47 tune100_stage3: 3 settings x 80 days x 5 seeds, learning off on 0 days
+80 instance(s), methods ['T_segment_c2_i0.2_s40', 'T_snap_c2_i0.4_s80', 'T_trips_c2_i0.2_s80'], seeds [1, 2, 3, 4, 5], budget 20000: 1200 runs (1200 already done)
+Saved comparison\tune100_stage3\report.html
+2026-11-29 22:47 tune100_stage3: done, 1200 runs
+2026-11-29 22:47 stage 3: {"candidate": "T_trips_c2_i0.2_s80", "mean_difference": -15.24561949999999, "days_won": 71, "days": 80, "p": 1.883216708259436e-11, "swarm_share": 0.9969658843953324, "adopted": true, "tuned": "T_trips_c2_i0.2_s80"}
+2026-11-29 22:47 test100: 2 settings x 100 days x 5 seeds, learning off on 20 days
+100 instance(s), methods ['T_trips_c2_i0.2_s80', 'T_segment_c2_i0.2_s40'], seeds [1, 2, 3, 4, 5], budget 20000: 1200 runs (609 already done)
+[1/591] T_segment_c2_i0.2_s40 day_5062         seed 1: 1,415.62 EUR (obj 1,415.65)  190.17 s
+[2/591] T_trips_c2_i0.2_s80 day_5062         seed 1: 1,408.64 EUR (obj 1,408.64)  195.45 s
+[3/591] T_segment_c2_i0.2_s40 day_5062         seed 3: 1,400.87 EUR (obj 1,400.87)  198.33 s
+[4/591] T_trips_c2_i0.2_s80 day_5062         seed 3: 1,389.56 EUR (obj 1,389.56)  211.38 s
+[5/591] T_segment_c2_i0.2_s40 day_5062         seed 2: 1,405.69 EUR (obj 1,405.69)  226.94 s
+[6/591] T_segment_c2_i0.2_s40 day_5061         seed 5: 1,430.41 EUR (obj 1,430.41)  232.92 s
+[7/591] T_trips_c2_i0.2_s80 day_5062         seed 2: 1,400.00 EUR (obj 1,400.03)  234.12 s
+[8/591] T_trips_c2_i0.2_s80 day_5062         seed 5: 1,409.44 EUR (obj 1,409.44)  189.77 s
+[9/591] T_segment_c2_i0.2_s40 day_5062         seed 4: 1,402.72 EUR (obj 1,402.72)  197.22 s
+[10/591] T_trips_c2_i0.2_s80 day_5062         seed 4: 1,419.44 EUR (obj 1,419.44)  215.61 s
+[11/591] T_segment_c2_i0.2_s40 day_5062         seed 5: 1,419.63 EUR (obj 1,419.63)  198.58 s
+[12/591] T_trips_c2_i0.2_s80 day_5063         seed 2: 1,364.47 EUR (obj 1,364.47)  178.56 s
+[13/591] T_trips_c2_i0.2_s80 day_5063         seed 1: 1,395.50 EUR (obj 1,395.50)  193.16 s
+[14/591] T_segment_c2_i0.2_s40 day_5063         seed 1: 1,395.89 EUR (obj 1,396.08)  198.91 s
+[15/591] T_segment_c2_i0.2_s40 day_5063         seed 3: 1,369.57 EUR (obj 1,369.57)  152.02 s
+[16/591] T_trips_c2_i0.2_s80 day_5063         seed 3: 1,402.33 EUR (obj 1,402.33)  175.62 s
+[17/591] T_trips_c2_i0.2_s80 day_5063         seed 4: 1,351.73 EUR (obj 1,352.16)  159.32 s
+[18/591] T_segment_c2_i0.2_s40 day_5063         seed 4: 1,406.63 EUR (obj 1,406.63)  158.19 s
+[19/591] T_segment_c2_i0.2_s40 day_5063         seed 2: 1,401.39 EUR (obj 1,401.52)  185.79 s
+[20/591] T_segment_c2_i0.2_s40 day_5063         seed 5: 1,426.68 EUR (obj 1,426.68)  176.23 s
+[21/591] T_trips_c2_i0.2_s80 day_5063         seed 5: 1,401.95 EUR (obj 1,401.95)  208.22 s
+[22/591] T_trips_c2_i0.2_s80 day_5064         seed 1: 1,423.85 EUR (obj 1,426.73)  223.19 s
+[23/591] T_segment_c2_i0.2_s40 day_5064         seed 1: 1,478.46 EUR (obj 1,480.22)  227.75 s
+[24/591] T_segment_c2_i0.2_s40 day_5064         seed 2: 1,487.81 EUR (obj 1,488.27)  234.34 s
+[25/591] T_trips_c2_i0.2_s80 day_5064         seed 3: 1,434.04 EUR (obj 1,434.07)  237.24 s
+[26/591] T_trips_c2_i0.2_s80 day_5064         seed 2: 1,471.74 EUR (obj 1,471.80)  249.69 s
+[27/591] T_segment_c2_i0.2_s40 day_5064         seed 3: 1,487.04 EUR (obj 1,487.04)  247.07 s
+[28/591] T_trips_c2_i0.2_s80 day_5064         seed 4: 1,437.26 EUR (obj 1,438.21)  236.29 s
+[29/591] T_segment_c2_i0.2_s40 day_5065         seed 1: 1,444.69 EUR (obj 1,444.69)  175.79 s
+[30/591] T_segment_c2_i0.2_s40 day_5064         seed 4: 1,503.30 EUR (obj 1,503.30)  235.44 s
+[31/591] T_trips_c2_i0.2_s80 day_5065         seed 1: 1,450.78 EUR (obj 1,450.78)  216.18 s
+[32/591] T_trips_c2_i0.2_s80 day_5064         seed 5: 1,467.98 EUR (obj 1,468.26)  248.25 s
+[33/591] T_segment_c2_i0.2_s40 day_5064         seed 5: 1,477.71 EUR (obj 1,477.71)  241.42 s
+[34/591] T_trips_c2_i0.2_s80 day_5065         seed 2: 1,433.21 EUR (obj 1,433.21)  235.63 s
+[35/591] T_segment_c2_i0.2_s40 day_5065         seed 2: 1,471.82 EUR (obj 1,471.82)  227.01 s
+[36/591] T_trips_c2_i0.2_s80 day_5065         seed 3: 1,459.98 EUR (obj 1,459.98)  212.73 s
+[37/591] T_segment_c2_i0.2_s40 day_5065         seed 3: 1,455.43 EUR (obj 1,455.43)  215.59 s
+[38/591] T_trips_c2_i0.2_s80 day_5065         seed 4: 1,461.77 EUR (obj 1,461.77)  214.02 s
+[39/591] T_segment_c2_i0.2_s40 day_5065         seed 4: 1,486.49 EUR (obj 1,486.49)  221.43 s
+[40/591] T_trips_c2_i0.2_s80 day_5065         seed 5: 1,482.54 EUR (obj 1,482.54)  244.81 s
+[41/591] T_segment_c2_i0.2_s40 day_5065         seed 5: 1,460.30 EUR (obj 1,460.30)  221.01 s
+[42/591] T_trips_c2_i0.2_s80 day_5066         seed 1: 1,468.05 EUR (obj 1,468.05)  255.33 s
+[43/591] T_segment_c2_i0.2_s40 day_5066         seed 1: 1,479.25 EUR (obj 1,479.25)  212.2 s
+[44/591] T_trips_c2_i0.2_s80 day_5066         seed 2: 1,509.15 EUR (obj 1,509.15)  226.03 s
+[45/591] T_segment_c2_i0.2_s40 day_5066         seed 2: 1,506.77 EUR (obj 1,506.77)  217.38 s
+[46/591] T_trips_c2_i0.2_s80 day_5066         seed 3: 1,454.66 EUR (obj 1,454.66)  211.0 s
+[47/591] T_segment_c2_i0.2_s40 day_5066         seed 3: 1,476.46 EUR (obj 1,476.46)  199.8 s
+[48/591] T_trips_c2_i0.2_s80 day_5066         seed 4: 1,478.51 EUR (obj 1,479.14)  203.94 s
+[49/591] T_segment_c2_i0.2_s40 day_5066         seed 4: 1,522.18 EUR (obj 1,522.18)  194.09 s
+[50/591] T_trips_c2_i0.2_s80 day_5066         seed 5: 1,492.35 EUR (obj 1,493.26)  156.66 s
+[51/591] T_trips_c2_i0.2_s80 day_5067         seed 1: 1,405.70 EUR (obj 1,405.70)  140.58 s
+[52/591] T_segment_c2_i0.2_s40 day_5067         seed 1: 1,413.09 EUR (obj 1,413.09)  151.53 s
+[53/591] T_trips_c2_i0.2_s80 day_5067         seed 2: 1,411.37 EUR (obj 1,411.37)  141.92 s
+[54/591] T_segment_c2_i0.2_s40 day_5066         seed 5: 1,476.21 EUR (obj 1,476.21)  176.83 s
+[55/591] T_segment_c2_i0.2_s40 day_5067         seed 2: 1,401.66 EUR (obj 1,405.53)  173.99 s
+[56/591] T_trips_c2_i0.2_s80 day_5067         seed 3: 1,406.26 EUR (obj 1,407.20)  157.17 s
+[57/591] T_segment_c2_i0.2_s40 day_5067         seed 3: 1,424.33 EUR (obj 1,424.33)  143.82 s
+[58/591] T_trips_c2_i0.2_s80 day_5067         seed 4: 1,412.19 EUR (obj 1,412.19)  171.24 s
+[59/591] T_segment_c2_i0.2_s40 day_5067         seed 4: 1,403.74 EUR (obj 1,403.74)  155.81 s
+[60/591] T_segment_c2_i0.2_s40 day_5067         seed 5: 1,401.98 EUR (obj 1,401.98)  174.32 s
+[61/591] T_trips_c2_i0.2_s80 day_5067         seed 5: 1,413.60 EUR (obj 1,413.60)  177.77 s
+[62/591] T_segment_c2_i0.2_s40 day_5068         seed 1: 1,453.66 EUR (obj 1,453.66)  154.1 s
+[63/591] T_trips_c2_i0.2_s80 day_5068         seed 1: 1,374.45 EUR (obj 1,374.45)  174.17 s
+[64/591] T_trips_c2_i0.2_s80 day_5068         seed 2: 1,394.60 EUR (obj 1,394.60)  171.4 s
+[65/591] T_segment_c2_i0.2_s40 day_5068         seed 2: 1,392.36 EUR (obj 1,392.36)  152.78 s
+[66/591] T_trips_c2_i0.2_s80 day_5068         seed 3: 1,387.90 EUR (obj 1,387.90)  164.2 s
+[67/591] T_segment_c2_i0.2_s40 day_5068         seed 3: 1,466.04 EUR (obj 1,466.04)  184.93 s
+[68/591] T_segment_c2_i0.2_s40 day_5068         seed 4: 1,458.80 EUR (obj 1,458.80)  151.51 s
+[69/591] T_trips_c2_i0.2_s80 day_5068         seed 4: 1,427.39 EUR (obj 1,427.75)  200.94 s
+[70/591] T_trips_c2_i0.2_s80 day_5068         seed 5: 1,451.74 EUR (obj 1,451.74)  166.54 s
+[71/591] T_segment_c2_i0.2_s40 day_5068         seed 5: 1,446.21 EUR (obj 1,446.21)  194.46 s
+[72/591] T_trips_c2_i0.2_s80 day_5069         seed 1: 1,409.37 EUR (obj 1,409.37)  170.86 s
+[73/591] T_segment_c2_i0.2_s40 day_5069         seed 1: 1,421.74 EUR (obj 1,423.32)  187.42 s
+[74/591] T_trips_c2_i0.2_s80 day_5069         seed 2: 1,416.04 EUR (obj 1,416.04)  164.06 s
+[75/591] T_segment_c2_i0.2_s40 day_5069         seed 3: 1,380.21 EUR (obj 1,380.21)  135.16 s
+[76/591] T_trips_c2_i0.2_s80 day_5069         seed 3: 1,399.03 EUR (obj 1,399.76)  166.12 s
+[77/591] T_segment_c2_i0.2_s40 day_5069         seed 2: 1,439.69 EUR (obj 1,439.69)  188.06 s
+[78/591] T_trips_c2_i0.2_s80 day_5069         seed 4: 1,404.18 EUR (obj 1,404.18)  151.95 s
+[79/591] T_segment_c2_i0.2_s40 day_5069         seed 4: 1,419.55 EUR (obj 1,419.55)  186.39 s
+[80/591] T_trips_c2_i0.2_s80 day_5069         seed 5: 1,421.71 EUR (obj 1,421.71)  169.31 s
+[81/591] T_segment_c2_i0.2_s40 day_5069         seed 5: 1,427.92 EUR (obj 1,427.92)  161.25 s
+[82/591] T_segment_c2_i0.2_s40 day_5070         seed 1: 1,489.89 EUR (obj 1,489.89)  198.28 s
+[83/591] T_trips_c2_i0.2_s80 day_5070         seed 1: 1,493.51 EUR (obj 1,493.68)  215.53 s
+[84/591] T_trips_c2_i0.2_s80 day_5070         seed 2: 1,493.39 EUR (obj 1,494.20)  208.21 s
+[85/591] T_segment_c2_i0.2_s40 day_5070         seed 2: 1,432.96 EUR (obj 1,433.88)  194.01 s
+[86/591] T_trips_c2_i0.2_s80 day_5070         seed 3: 1,493.71 EUR (obj 1,493.71)  194.14 s
+[87/591] T_segment_c2_i0.2_s40 day_5070         seed 3: 1,456.05 EUR (obj 1,457.48)  183.72 s
+[88/591] T_trips_c2_i0.2_s80 day_5070         seed 4: 1,484.92 EUR (obj 1,484.92)  204.29 s
+[89/591] T_segment_c2_i0.2_s40 day_5070         seed 4: 1,489.62 EUR (obj 1,489.62)  147.98 s
+[90/591] T_segment_c2_i0.2_s40 day_5070         seed 5: 1,492.46 EUR (obj 1,492.46)  152.24 s
+[91/591] T_trips_c2_i0.2_s80 day_5070         seed 5: 1,523.22 EUR (obj 1,523.22)  171.65 s
+[92/591] T_trips_c2_i0.2_s80 day_5071         seed 1: 1,468.20 EUR (obj 1,470.34)  163.68 s
+[93/591] T_segment_c2_i0.2_s40 day_5071         seed 1: 1,446.94 EUR (obj 1,446.94)  149.93 s
+[94/591] T_trips_c2_i0.2_s80 day_5071         seed 2: 1,458.93 EUR (obj 1,459.94)  179.93 s
+[95/591] T_trips_c2_i0.2_s80 day_5071         seed 3: 1,460.52 EUR (obj 1,460.52)  160.97 s
+[96/591] T_segment_c2_i0.2_s40 day_5071         seed 2: 1,479.90 EUR (obj 1,479.90)  180.48 s
+[97/591] T_segment_c2_i0.2_s40 day_5071         seed 3: 1,382.19 EUR (obj 1,382.19)  165.85 s
+[98/591] T_trips_c2_i0.2_s80 day_5071         seed 4: 1,437.87 EUR (obj 1,437.87)  200.32 s
+[99/591] T_segment_c2_i0.2_s40 day_5071         seed 4: 1,482.03 EUR (obj 1,482.03)  162.01 s
+[100/591] T_trips_c2_i0.2_s80 day_5071         seed 5: 1,460.81 EUR (obj 1,460.81)  166.78 s
+[101/591] T_segment_c2_i0.2_s40 day_5071         seed 5: 1,486.96 EUR (obj 1,486.96)  155.47 s
+[102/591] T_trips_c2_i0.2_s80 day_5072         seed 1: 1,434.00 EUR (obj 1,434.00)  172.36 s
+[103/591] T_segment_c2_i0.2_s40 day_5072         seed 1: 1,456.25 EUR (obj 1,456.25)  155.45 s
+[104/591] T_trips_c2_i0.2_s80 day_5072         seed 2: 1,403.86 EUR (obj 1,403.86)  148.22 s
+[105/591] T_segment_c2_i0.2_s40 day_5072         seed 2: 1,457.51 EUR (obj 1,457.51)  135.32 s
+[106/591] T_trips_c2_i0.2_s80 day_5072         seed 3: 1,452.20 EUR (obj 1,452.20)  159.14 s
+[107/591] T_segment_c2_i0.2_s40 day_5072         seed 3: 1,454.17 EUR (obj 1,454.17)  129.97 s
+[108/591] T_trips_c2_i0.2_s80 day_5072         seed 4: 1,407.90 EUR (obj 1,407.90)  149.05 s
+[109/591] T_trips_c2_i0.2_s80 day_5072         seed 5: 1,451.66 EUR (obj 1,451.66)  153.33 s
+[110/591] T_segment_c2_i0.2_s40 day_5072         seed 5: 1,448.91 EUR (obj 1,448.91)  165.59 s
+[111/591] T_segment_c2_i0.2_s40 day_5072         seed 4: 1,447.04 EUR (obj 1,447.04)  176.4 s
+[112/591] T_trips_c2_i0.2_s80 day_5073         seed 1: 1,381.22 EUR (obj 1,381.22)  190.56 s
+[113/591] T_trips_c2_i0.2_s80 day_5073         seed 2: 1,411.50 EUR (obj 1,411.50)  165.86 s
+[114/591] T_segment_c2_i0.2_s40 day_5073         seed 1: 1,406.81 EUR (obj 1,406.82)  189.56 s
+[115/591] T_segment_c2_i0.2_s40 day_5073         seed 2: 1,365.07 EUR (obj 1,365.07)  186.55 s
+[116/591] T_trips_c2_i0.2_s80 day_5073         seed 3: 1,384.24 EUR (obj 1,384.24)  165.97 s
+[117/591] T_segment_c2_i0.2_s40 day_5073         seed 3: 1,391.19 EUR (obj 1,391.95)  180.89 s
+[118/591] T_trips_c2_i0.2_s80 day_5073         seed 4: 1,372.12 EUR (obj 1,372.12)  187.8 s
+[119/591] T_segment_c2_i0.2_s40 day_5073         seed 4: 1,409.35 EUR (obj 1,409.35)  171.95 s
+[120/591] T_trips_c2_i0.2_s80 day_5073         seed 5: 1,374.35 EUR (obj 1,374.35)  163.62 s
+[121/591] T_segment_c2_i0.2_s40 day_5073         seed 5: 1,423.01 EUR (obj 1,423.01)  176.35 s
+[122/591] T_trips_c2_i0.2_s80 day_5074         seed 1: 1,400.32 EUR (obj 1,400.32)  143.96 s
+[123/591] T_segment_c2_i0.2_s40 day_5074         seed 1: 1,410.31 EUR (obj 1,411.56)  192.85 s
+[124/591] T_segment_c2_i0.2_s40 day_5074         seed 2: 1,403.08 EUR (obj 1,403.08)  167.82 s
+[125/591] T_trips_c2_i0.2_s80 day_5074         seed 2: 1,396.96 EUR (obj 1,396.96)  184.69 s
+[126/591] T_segment_c2_i0.2_s40 day_5074         seed 3: 1,409.71 EUR (obj 1,409.71)  181.19 s
+[127/591] T_trips_c2_i0.2_s80 day_5074         seed 3: 1,392.85 EUR (obj 1,393.49)  222.17 s
+[128/591] T_trips_c2_i0.2_s80 day_5074         seed 4: 1,404.55 EUR (obj 1,404.55)  198.35 s
+[129/591] T_segment_c2_i0.2_s40 day_5074         seed 4: 1,389.61 EUR (obj 1,389.61)  186.06 s
+[130/591] T_segment_c2_i0.2_s40 day_5074         seed 5: 1,403.90 EUR (obj 1,403.90)  206.96 s
+[131/591] T_segment_c2_i0.2_s40 day_5075         seed 1: 1,385.35 EUR (obj 1,385.35)  179.26 s
+[132/591] T_trips_c2_i0.2_s80 day_5075         seed 1: 1,369.23 EUR (obj 1,369.23)  223.77 s
+[133/591] T_trips_c2_i0.2_s80 day_5074         seed 5: 1,417.62 EUR (obj 1,417.90)  266.65 s
+[134/591] T_segment_c2_i0.2_s40 day_5075         seed 2: 1,401.67 EUR (obj 1,402.92)  230.6 s
+[135/591] T_trips_c2_i0.2_s80 day_5075         seed 3: 1,406.91 EUR (obj 1,406.94)  232.21 s
+[136/591] T_trips_c2_i0.2_s80 day_5075         seed 2: 1,372.65 EUR (obj 1,372.70)  251.5 s
+[137/591] T_segment_c2_i0.2_s40 day_5075         seed 3: 1,394.55 EUR (obj 1,395.01)  209.16 s
+[138/591] T_segment_c2_i0.2_s40 day_5075         seed 4: 1,354.18 EUR (obj 1,354.18)  197.34 s
+[139/591] T_trips_c2_i0.2_s80 day_5075         seed 4: 1,408.49 EUR (obj 1,409.05)  211.53 s
+[140/591] T_trips_c2_i0.2_s80 day_5075         seed 5: 1,423.73 EUR (obj 1,423.73)  209.57 s
+[141/591] T_trips_c2_i0.2_s80 day_5076         seed 1: 1,337.31 EUR (obj 1,337.31)  166.61 s
+[142/591] T_segment_c2_i0.2_s40 day_5075         seed 5: 1,408.26 EUR (obj 1,411.56)  180.65 s
+[143/591] T_segment_c2_i0.2_s40 day_5076         seed 1: 1,385.18 EUR (obj 1,386.08)  180.62 s
+[144/591] T_trips_c2_i0.2_s80 day_5076         seed 2: 1,365.85 EUR (obj 1,366.06)  186.32 s
+[145/591] T_trips_c2_i0.2_s80 day_5076         seed 3: 1,336.92 EUR (obj 1,336.92)  177.72 s
+[146/591] T_segment_c2_i0.2_s40 day_5076         seed 2: 1,373.91 EUR (obj 1,373.91)  188.34 s
+[147/591] T_segment_c2_i0.2_s40 day_5076         seed 3: 1,368.66 EUR (obj 1,368.66)  162.86 s
+[148/591] T_segment_c2_i0.2_s40 day_5076         seed 4: 1,343.46 EUR (obj 1,343.46)  174.8 s
+[149/591] T_trips_c2_i0.2_s80 day_5076         seed 4: 1,355.73 EUR (obj 1,355.73)  191.83 s
+[150/591] T_trips_c2_i0.2_s80 day_5076         seed 5: 1,359.29 EUR (obj 1,359.29)  181.21 s
+[151/591] T_segment_c2_i0.2_s40 day_5076         seed 5: 1,356.76 EUR (obj 1,356.76)  164.57 s
+[152/591] T_trips_c2_i0.2_s80 day_5077         seed 1: 1,475.44 EUR (obj 1,475.44)  188.83 s
+[153/591] T_segment_c2_i0.2_s40 day_5077         seed 1: 1,503.63 EUR (obj 1,503.63)  184.4 s
+[154/591] T_trips_c2_i0.2_s80 day_5077         seed 2: 1,515.50 EUR (obj 1,515.53)  190.78 s
+[155/591] T_segment_c2_i0.2_s40 day_5077         seed 2: 1,528.78 EUR (obj 1,529.37)  171.6 s
+[156/591] T_trips_c2_i0.2_s80 day_5077         seed 3: 1,509.75 EUR (obj 1,509.75)  160.1 s
+[157/591] T_segment_c2_i0.2_s40 day_5077         seed 3: 1,494.95 EUR (obj 1,494.95)  178.34 s
+[158/591] T_trips_c2_i0.2_s80 day_5077         seed 4: 1,519.90 EUR (obj 1,519.90)  180.86 s
+[159/591] T_trips_c2_i0.2_s80 day_5077         seed 5: 1,502.09 EUR (obj 1,502.87)  201.98 s
+[160/591] T_segment_c2_i0.2_s40 day_5077         seed 4: 1,598.10 EUR (obj 1,598.10)  211.13 s
+[161/591] T_segment_c2_i0.2_s40 day_5077         seed 5: 1,540.45 EUR (obj 1,540.45)  200.58 s
+[162/591] T_trips_c2_i0.2_s80 day_5078         seed 1: 1,413.60 EUR (obj 1,413.65)  167.01 s
+[163/591] T_segment_c2_i0.2_s40 day_5078         seed 1: 1,423.45 EUR (obj 1,423.45)  178.27 s
+[164/591] T_trips_c2_i0.2_s80 day_5078         seed 2: 1,405.54 EUR (obj 1,405.54)  163.56 s
+[165/591] T_segment_c2_i0.2_s40 day_5078         seed 2: 1,396.46 EUR (obj 1,396.51)  194.31 s
+[166/591] T_segment_c2_i0.2_s40 day_5078         seed 3: 1,411.53 EUR (obj 1,411.53)  158.94 s
+[167/591] T_segment_c2_i0.2_s40 day_5078         seed 4: 1,398.19 EUR (obj 1,398.19)  177.91 s
+[168/591] T_trips_c2_i0.2_s80 day_5078         seed 4: 1,432.02 EUR (obj 1,432.02)  183.83 s
+[169/591] T_trips_c2_i0.2_s80 day_5078         seed 3: 1,389.80 EUR (obj 1,390.45)  193.67 s
+[170/591] T_trips_c2_i0.2_s80 day_5078         seed 5: 1,407.83 EUR (obj 1,408.42)  185.87 s
+[171/591] T_segment_c2_i0.2_s40 day_5078         seed 5: 1,403.85 EUR (obj 1,403.85)  192.1 s
+[172/591] T_trips_c2_i0.2_s80 day_5079         seed 1: 1,460.43 EUR (obj 1,460.43)  167.61 s
+[173/591] T_segment_c2_i0.2_s40 day_5079         seed 2: 1,453.51 EUR (obj 1,453.51)  165.5 s
+[174/591] T_trips_c2_i0.2_s80 day_5079         seed 2: 1,445.22 EUR (obj 1,445.22)  171.79 s
+[175/591] T_segment_c2_i0.2_s40 day_5079         seed 1: 1,460.94 EUR (obj 1,460.94)  199.87 s
+[176/591] T_trips_c2_i0.2_s80 day_5079         seed 3: 1,443.41 EUR (obj 1,443.65)  186.01 s
+[177/591] T_segment_c2_i0.2_s40 day_5079         seed 3: 1,443.44 EUR (obj 1,444.21)  171.57 s
+[178/591] T_trips_c2_i0.2_s80 day_5079         seed 4: 1,442.35 EUR (obj 1,442.35)  181.48 s
+[179/591] T_segment_c2_i0.2_s40 day_5079         seed 4: 1,486.79 EUR (obj 1,486.79)  186.27 s
+[180/591] T_segment_c2_i0.2_s40 day_5079         seed 5: 1,467.94 EUR (obj 1,467.94)  147.6 s
+[181/591] T_trips_c2_i0.2_s80 day_5079         seed 5: 1,459.08 EUR (obj 1,459.08)  186.61 s
+[182/591] T_segment_c2_i0.2_s40 day_5080         seed 1: 1,449.19 EUR (obj 1,449.19)  183.46 s
+[183/591] T_trips_c2_i0.2_s80 day_5080         seed 1: 1,435.57 EUR (obj 1,435.77)  199.92 s
+[184/591] T_trips_c2_i0.2_s80 day_5080         seed 2: 1,396.62 EUR (obj 1,397.42)  186.34 s
+[185/591] T_segment_c2_i0.2_s40 day_5080         seed 2: 1,436.68 EUR (obj 1,436.68)  187.83 s
+[186/591] T_trips_c2_i0.2_s80 day_5080         seed 3: 1,394.18 EUR (obj 1,394.18)  178.7 s
+[187/591] T_segment_c2_i0.2_s40 day_5080         seed 3: 1,422.45 EUR (obj 1,428.13)  172.93 s
+[188/591] T_segment_c2_i0.2_s40 day_5080         seed 5: 1,410.12 EUR (obj 1,410.12)  144.81 s
+[189/591] T_segment_c2_i0.2_s40 day_5080         seed 4: 1,434.83 EUR (obj 1,434.83)  152.64 s
+[190/591] T_trips_c2_i0.2_s80 day_5080         seed 4: 1,393.45 EUR (obj 1,393.45)  175.01 s
+[191/591] T_trips_c2_i0.2_s80 day_5080         seed 5: 1,404.42 EUR (obj 1,404.42)  156.1 s
+[192/591] T_trips_c2_i0.2_s80 day_5081         seed 1: 1,370.07 EUR (obj 1,370.07)  145.64 s
+[193/591] T_segment_c2_i0.2_s40 day_5081         seed 1: 1,395.99 EUR (obj 1,395.99)  138.22 s
+[194/591] T_trips_c2_i0.2_s80 day_5081         seed 2: 1,388.51 EUR (obj 1,388.51)  141.43 s
+[195/591] T_segment_c2_i0.2_s40 day_5081         seed 2: 1,396.50 EUR (obj 1,396.50)  131.93 s
+[196/591] T_trips_c2_i0.2_s80 day_5081         seed 3: 1,373.34 EUR (obj 1,373.34)  147.55 s
+[197/591] T_segment_c2_i0.2_s40 day_5081         seed 4: 1,392.17 EUR (obj 1,392.17)  122.3 s
+[198/591] T_segment_c2_i0.2_s40 day_5081         seed 3: 1,385.31 EUR (obj 1,385.31)  154.78 s
+[199/591] T_trips_c2_i0.2_s80 day_5081         seed 4: 1,398.73 EUR (obj 1,399.58)  171.9 s
+[200/591] T_trips_c2_i0.2_s80 day_5081         seed 5: 1,397.15 EUR (obj 1,397.15)  135.68 s
+[201/591] T_trips_c2_i0.2_s80 day_5082         seed 1: 1,399.33 EUR (obj 1,399.33)  135.8 s
+[202/591] T_segment_c2_i0.2_s40 day_5081         seed 5: 1,398.11 EUR (obj 1,398.11)  159.35 s
+[203/591] T_trips_c2_i0.2_s80 day_5082         seed 2: 1,420.65 EUR (obj 1,420.65)  135.42 s
+[204/591] T_segment_c2_i0.2_s40 day_5082         seed 2: 1,442.33 EUR (obj 1,442.33)  138.29 s
+[205/591] T_segment_c2_i0.2_s40 day_5082         seed 1: 1,431.69 EUR (obj 1,431.69)  160.16 s
+[206/591] T_trips_c2_i0.2_s80 day_5082         seed 3: 1,431.14 EUR (obj 1,431.14)  150.25 s
+[207/591] T_segment_c2_i0.2_s40 day_5082         seed 3: 1,427.18 EUR (obj 1,427.18)  162.97 s
+[208/591] T_trips_c2_i0.2_s80 day_5082         seed 4: 1,446.60 EUR (obj 1,446.60)  132.35 s
+[209/591] T_segment_c2_i0.2_s40 day_5082         seed 4: 1,395.26 EUR (obj 1,395.26)  136.55 s
+[210/591] T_trips_c2_i0.2_s80 day_5082         seed 5: 1,404.94 EUR (obj 1,409.25)  133.72 s
+[211/591] T_segment_c2_i0.2_s40 day_5082         seed 5: 1,449.83 EUR (obj 1,449.83)  155.21 s
+[212/591] T_trips_c2_i0.2_s80 day_5083         seed 1: 1,441.99 EUR (obj 1,441.99)  151.5 s
+[213/591] T_segment_c2_i0.2_s40 day_5083         seed 1: 1,443.23 EUR (obj 1,445.80)  165.8 s
+[214/591] T_trips_c2_i0.2_s80 day_5083         seed 2: 1,437.19 EUR (obj 1,437.19)  153.06 s
+[215/591] T_segment_c2_i0.2_s40 day_5083         seed 3: 1,429.98 EUR (obj 1,429.98)  133.06 s
+[216/591] T_trips_c2_i0.2_s80 day_5083         seed 3: 1,469.82 EUR (obj 1,469.82)  150.77 s
+[217/591] T_segment_c2_i0.2_s40 day_5083         seed 2: 1,495.51 EUR (obj 1,495.51)  158.13 s
+[218/591] T_trips_c2_i0.2_s80 day_5083         seed 4: 1,427.20 EUR (obj 1,427.57)  141.97 s
+[219/591] T_segment_c2_i0.2_s40 day_5083         seed 4: 1,475.34 EUR (obj 1,475.50)  159.07 s
+[220/591] T_trips_c2_i0.2_s80 day_5083         seed 5: 1,439.06 EUR (obj 1,439.06)  149.22 s
+[221/591] T_segment_c2_i0.2_s40 day_5084         seed 1: 1,442.15 EUR (obj 1,442.15)  121.6 s
+[222/591] T_segment_c2_i0.2_s40 day_5083         seed 5: 1,486.03 EUR (obj 1,486.03)  143.11 s
+[223/591] T_trips_c2_i0.2_s80 day_5084         seed 1: 1,426.12 EUR (obj 1,426.12)  150.01 s
+[224/591] T_trips_c2_i0.2_s80 day_5084         seed 2: 1,436.19 EUR (obj 1,436.66)  173.3 s
+[225/591] T_segment_c2_i0.2_s40 day_5084         seed 2: 1,413.27 EUR (obj 1,413.27)  161.42 s
+[226/591] T_trips_c2_i0.2_s80 day_5084         seed 3: 1,425.51 EUR (obj 1,425.60)  147.23 s
+[227/591] T_segment_c2_i0.2_s40 day_5084         seed 3: 1,419.85 EUR (obj 1,420.67)  156.95 s
+[228/591] T_trips_c2_i0.2_s80 day_5084         seed 4: 1,402.03 EUR (obj 1,402.03)  152.77 s
+[229/591] T_segment_c2_i0.2_s40 day_5084         seed 4: 1,417.66 EUR (obj 1,417.66)  152.22 s
+[230/591] T_segment_c2_i0.2_s40 day_5084         seed 5: 1,420.60 EUR (obj 1,420.60)  124.66 s
+[231/591] T_trips_c2_i0.2_s80 day_5084         seed 5: 1,432.64 EUR (obj 1,432.64)  157.38 s
+[232/591] T_trips_c2_i0.2_s80 day_5085         seed 1: 1,415.82 EUR (obj 1,415.82)  141.08 s
+[233/591] T_segment_c2_i0.2_s40 day_5085         seed 1: 1,463.89 EUR (obj 1,463.89)  133.0 s
+[234/591] T_trips_c2_i0.2_s80 day_5085         seed 2: 1,458.56 EUR (obj 1,459.17)  163.0 s
+[235/591] T_segment_c2_i0.2_s40 day_5085         seed 2: 1,449.98 EUR (obj 1,449.98)  140.09 s
+[236/591] T_trips_c2_i0.2_s80 day_5085         seed 4: 1,439.92 EUR (obj 1,439.92)  134.76 s
+[237/591] T_trips_c2_i0.2_s80 day_5085         seed 3: 1,436.56 EUR (obj 1,436.56)  166.3 s
+[238/591] T_segment_c2_i0.2_s40 day_5085         seed 3: 1,442.31 EUR (obj 1,446.15)  163.76 s
+[239/591] T_trips_c2_i0.2_s80 day_5085         seed 5: 1,441.24 EUR (obj 1,441.24)  137.51 s
+[240/591] T_segment_c2_i0.2_s40 day_5085         seed 4: 1,449.03 EUR (obj 1,449.03)  163.94 s
+[241/591] T_trips_c2_i0.2_s80 day_5086         seed 1: 1,405.33 EUR (obj 1,405.33)  141.2 s
+[242/591] T_segment_c2_i0.2_s40 day_5086         seed 1: 1,481.01 EUR (obj 1,481.01)  137.35 s
+[243/591] T_segment_c2_i0.2_s40 day_5085         seed 5: 1,460.43 EUR (obj 1,460.49)  169.53 s
+[244/591] T_segment_c2_i0.2_s40 day_5086         seed 2: 1,462.47 EUR (obj 1,462.47)  122.6 s
+[245/591] T_trips_c2_i0.2_s80 day_5086         seed 2: 1,405.36 EUR (obj 1,405.36)  165.51 s
+[246/591] T_trips_c2_i0.2_s80 day_5086         seed 3: 1,398.50 EUR (obj 1,398.50)  136.51 s
+[247/591] T_segment_c2_i0.2_s40 day_5086         seed 3: 1,473.18 EUR (obj 1,473.18)  135.66 s
+[248/591] T_trips_c2_i0.2_s80 day_5086         seed 4: 1,406.61 EUR (obj 1,406.63)  167.71 s
+[249/591] T_segment_c2_i0.2_s40 day_5086         seed 4: 1,427.38 EUR (obj 1,427.38)  154.31 s
+[250/591] T_trips_c2_i0.2_s80 day_5086         seed 5: 1,404.69 EUR (obj 1,404.69)  156.28 s
+[251/591] T_segment_c2_i0.2_s40 day_5086         seed 5: 1,468.45 EUR (obj 1,468.45)  169.16 s
+[252/591] T_trips_c2_i0.2_s80 day_5087         seed 1: 1,461.17 EUR (obj 1,461.17)  147.61 s
+[253/591] T_segment_c2_i0.2_s40 day_5087         seed 1: 1,497.63 EUR (obj 1,497.63)  171.76 s
+[254/591] T_trips_c2_i0.2_s80 day_5087         seed 2: 1,484.75 EUR (obj 1,484.75)  163.09 s
+[255/591] T_trips_c2_i0.2_s80 day_5087         seed 3: 1,481.96 EUR (obj 1,481.96)  144.43 s
+[256/591] T_segment_c2_i0.2_s40 day_5087         seed 2: 1,521.00 EUR (obj 1,521.00)  170.23 s
+[257/591] T_segment_c2_i0.2_s40 day_5087         seed 3: 1,455.22 EUR (obj 1,455.22)  162.61 s
+[258/591] T_trips_c2_i0.2_s80 day_5087         seed 4: 1,437.77 EUR (obj 1,438.81)  163.93 s
+[259/591] T_segment_c2_i0.2_s40 day_5087         seed 4: 1,523.63 EUR (obj 1,523.63)  170.3 s
+[260/591] T_trips_c2_i0.2_s80 day_5087         seed 5: 1,474.00 EUR (obj 1,475.27)  164.75 s
+[261/591] T_segment_c2_i0.2_s40 day_5087         seed 5: 1,499.94 EUR (obj 1,499.94)  167.74 s
+[262/591] T_trips_c2_i0.2_s80 day_5088         seed 1: 1,394.59 EUR (obj 1,396.78)  165.19 s
+[263/591] T_segment_c2_i0.2_s40 day_5088         seed 1: 1,409.16 EUR (obj 1,409.16)  153.37 s
+[264/591] T_trips_c2_i0.2_s80 day_5088         seed 2: 1,404.53 EUR (obj 1,404.53)  156.5 s
+[265/591] T_segment_c2_i0.2_s40 day_5088         seed 2: 1,431.15 EUR (obj 1,434.55)  157.76 s
+[266/591] T_trips_c2_i0.2_s80 day_5088         seed 3: 1,407.15 EUR (obj 1,408.19)  155.99 s
+[267/591] T_segment_c2_i0.2_s40 day_5088         seed 3: 1,419.66 EUR (obj 1,419.66)  155.25 s
+[268/591] T_trips_c2_i0.2_s80 day_5088         seed 4: 1,396.11 EUR (obj 1,398.13)  165.52 s
+[269/591] T_segment_c2_i0.2_s40 day_5088         seed 5: 1,403.79 EUR (obj 1,403.79)  133.28 s
+[270/591] T_trips_c2_i0.2_s80 day_5088         seed 5: 1,399.28 EUR (obj 1,399.44)  140.72 s
+[271/591] T_segment_c2_i0.2_s40 day_5088         seed 4: 1,422.27 EUR (obj 1,422.62)  150.31 s
+[272/591] T_trips_c2_i0.2_s80 day_5089         seed 2: 1,398.84 EUR (obj 1,398.84)  131.51 s
+[273/591] T_trips_c2_i0.2_s80 day_5089         seed 1: 1,458.70 EUR (obj 1,462.66)  167.73 s
+[274/591] T_segment_c2_i0.2_s40 day_5089         seed 1: 1,466.24 EUR (obj 1,466.24)  159.94 s
+[275/591] T_segment_c2_i0.2_s40 day_5089         seed 2: 1,470.13 EUR (obj 1,470.13)  147.36 s
+[276/591] T_segment_c2_i0.2_s40 day_5089         seed 3: 1,434.24 EUR (obj 1,434.24)  134.27 s
+[277/591] T_trips_c2_i0.2_s80 day_5089         seed 4: 1,415.87 EUR (obj 1,415.87)  133.81 s
+[278/591] T_trips_c2_i0.2_s80 day_5089         seed 3: 1,431.69 EUR (obj 1,431.76)  149.65 s
+[279/591] T_segment_c2_i0.2_s40 day_5089         seed 5: 1,493.53 EUR (obj 1,493.53)  124.57 s
+[280/591] T_segment_c2_i0.2_s40 day_5089         seed 4: 1,451.65 EUR (obj 1,451.68)  150.7 s
+[281/591] T_trips_c2_i0.2_s80 day_5089         seed 5: 1,436.46 EUR (obj 1,437.26)  174.37 s
+[282/591] T_trips_c2_i0.2_s80 day_5090         seed 1: 1,422.93 EUR (obj 1,422.93)  152.24 s
+[283/591] T_segment_c2_i0.2_s40 day_5090         seed 1: 1,435.48 EUR (obj 1,435.48)  156.3 s
+[284/591] T_segment_c2_i0.2_s40 day_5090         seed 2: 1,412.44 EUR (obj 1,412.44)  163.61 s
+[285/591] T_trips_c2_i0.2_s80 day_5090         seed 2: 1,443.04 EUR (obj 1,443.04)  178.43 s
+[286/591] T_trips_c2_i0.2_s80 day_5090         seed 3: 1,435.33 EUR (obj 1,435.33)  138.2 s
+[287/591] T_segment_c2_i0.2_s40 day_5090         seed 3: 1,430.16 EUR (obj 1,430.16)  145.38 s
+[288/591] T_trips_c2_i0.2_s80 day_5090         seed 4: 1,415.76 EUR (obj 1,415.76)  143.42 s
+[289/591] T_segment_c2_i0.2_s40 day_5090         seed 4: 1,431.58 EUR (obj 1,431.58)  163.14 s
+[290/591] T_trips_c2_i0.2_s80 day_5090         seed 5: 1,428.92 EUR (obj 1,428.92)  141.66 s
+[291/591] T_segment_c2_i0.2_s40 day_5090         seed 5: 1,450.24 EUR (obj 1,451.64)  163.9 s
+[292/591] T_trips_c2_i0.2_s80 day_5091         seed 1: 1,434.02 EUR (obj 1,434.02)  168.0 s
+[293/591] T_segment_c2_i0.2_s40 day_5091         seed 1: 1,437.86 EUR (obj 1,437.86)  157.66 s
+[294/591] T_trips_c2_i0.2_s80 day_5091         seed 2: 1,445.72 EUR (obj 1,445.72)  156.16 s
+[295/591] T_segment_c2_i0.2_s40 day_5091         seed 2: 1,485.01 EUR (obj 1,485.01)  154.98 s
+[296/591] T_segment_c2_i0.2_s40 day_5091         seed 3: 1,416.34 EUR (obj 1,416.34)  147.67 s
+[297/591] T_trips_c2_i0.2_s80 day_5091         seed 3: 1,452.86 EUR (obj 1,452.86)  174.23 s
+[298/591] T_segment_c2_i0.2_s40 day_5091         seed 4: 1,474.20 EUR (obj 1,476.22)  167.52 s
+[299/591] T_trips_c2_i0.2_s80 day_5091         seed 4: 1,450.14 EUR (obj 1,452.16)  173.73 s
+[300/591] T_trips_c2_i0.2_s80 day_5091         seed 5: 1,514.42 EUR (obj 1,514.42)  181.59 s
+[301/591] T_segment_c2_i0.2_s40 day_5091         seed 5: 1,536.33 EUR (obj 1,536.33)  172.11 s
+[302/591] T_trips_c2_i0.2_s80 day_5092         seed 1: 1,385.20 EUR (obj 1,385.20)  159.18 s
+[303/591] T_segment_c2_i0.2_s40 day_5092         seed 1: 1,371.75 EUR (obj 1,371.75)  129.51 s
+[304/591] T_trips_c2_i0.2_s80 day_5092         seed 2: 1,331.67 EUR (obj 1,331.67)  131.55 s
+[305/591] T_segment_c2_i0.2_s40 day_5092         seed 2: 1,362.44 EUR (obj 1,362.44)  141.17 s
+[306/591] T_trips_c2_i0.2_s80 day_5092         seed 3: 1,343.64 EUR (obj 1,343.64)  147.83 s
+[307/591] T_segment_c2_i0.2_s40 day_5092         seed 3: 1,378.07 EUR (obj 1,378.37)  141.02 s
+[308/591] T_segment_c2_i0.2_s40 day_5092         seed 4: 1,386.43 EUR (obj 1,386.43)  133.34 s
+[309/591] T_trips_c2_i0.2_s80 day_5092         seed 4: 1,377.57 EUR (obj 1,377.57)  161.42 s
+[310/591] T_trips_c2_i0.2_s80 day_5092         seed 5: 1,365.38 EUR (obj 1,365.38)  153.08 s
+[311/591] T_segment_c2_i0.2_s40 day_5092         seed 5: 1,378.03 EUR (obj 1,378.03)  154.47 s
+[312/591] T_segment_c2_i0.2_s40 day_5093         seed 1: 1,396.24 EUR (obj 1,396.24)  129.46 s
+[313/591] T_trips_c2_i0.2_s80 day_5093         seed 1: 1,407.94 EUR (obj 1,408.90)  147.55 s
+[314/591] T_segment_c2_i0.2_s40 day_5093         seed 2: 1,458.49 EUR (obj 1,458.49)  124.99 s
+[315/591] T_trips_c2_i0.2_s80 day_5093         seed 2: 1,481.13 EUR (obj 1,481.13)  167.65 s
+[316/591] T_trips_c2_i0.2_s80 day_5093         seed 3: 1,398.69 EUR (obj 1,401.69)  157.5 s
+[317/591] T_segment_c2_i0.2_s40 day_5093         seed 3: 1,449.56 EUR (obj 1,449.56)  151.96 s
+[318/591] T_trips_c2_i0.2_s80 day_5093         seed 4: 1,428.91 EUR (obj 1,428.91)  153.37 s
+[319/591] T_segment_c2_i0.2_s40 day_5093         seed 4: 1,441.28 EUR (obj 1,441.28)  154.37 s
+[320/591] T_trips_c2_i0.2_s80 day_5093         seed 5: 1,428.45 EUR (obj 1,429.89)  151.87 s
+[321/591] T_segment_c2_i0.2_s40 day_5093         seed 5: 1,468.01 EUR (obj 1,468.01)  155.1 s
+[322/591] T_trips_c2_i0.2_s80 day_5094         seed 1: 1,396.46 EUR (obj 1,396.46)  146.36 s
+[323/591] T_trips_c2_i0.2_s80 day_5094         seed 2: 1,389.74 EUR (obj 1,389.74)  130.48 s
+[324/591] T_segment_c2_i0.2_s40 day_5094         seed 1: 1,417.44 EUR (obj 1,417.44)  164.74 s
+[325/591] T_segment_c2_i0.2_s40 day_5094         seed 2: 1,389.58 EUR (obj 1,389.58)  161.33 s
+[326/591] T_segment_c2_i0.2_s40 day_5094         seed 3: 1,369.86 EUR (obj 1,369.86)  122.96 s
+[327/591] T_trips_c2_i0.2_s80 day_5094         seed 3: 1,392.38 EUR (obj 1,392.75)  153.83 s
+[328/591] T_trips_c2_i0.2_s80 day_5094         seed 4: 1,371.42 EUR (obj 1,371.42)  140.47 s
+[329/591] T_segment_c2_i0.2_s40 day_5094         seed 4: 1,423.95 EUR (obj 1,423.96)  140.25 s
+[330/591] T_trips_c2_i0.2_s80 day_5094         seed 5: 1,378.57 EUR (obj 1,378.57)  136.02 s
+[331/591] T_segment_c2_i0.2_s40 day_5094         seed 5: 1,420.03 EUR (obj 1,420.06)  144.09 s
+[332/591] T_trips_c2_i0.2_s80 day_5095         seed 1: 1,403.80 EUR (obj 1,403.81)  173.92 s
+[333/591] T_trips_c2_i0.2_s80 day_5095         seed 2: 1,383.98 EUR (obj 1,383.98)  136.47 s
+[334/591] T_segment_c2_i0.2_s40 day_5095         seed 1: 1,401.24 EUR (obj 1,401.24)  161.06 s
+[335/591] T_segment_c2_i0.2_s40 day_5095         seed 2: 1,466.89 EUR (obj 1,466.89)  174.33 s
+[336/591] T_trips_c2_i0.2_s80 day_5095         seed 3: 1,386.76 EUR (obj 1,387.85)  162.8 s
+[337/591] T_segment_c2_i0.2_s40 day_5095         seed 3: 1,365.54 EUR (obj 1,365.54)  145.08 s
+[338/591] T_trips_c2_i0.2_s80 day_5095         seed 4: 1,392.67 EUR (obj 1,393.76)  153.01 s
+[339/591] T_segment_c2_i0.2_s40 day_5095         seed 4: 1,428.85 EUR (obj 1,430.60)  164.09 s
+[340/591] T_segment_c2_i0.2_s40 day_5095         seed 5: 1,413.35 EUR (obj 1,414.44)  161.83 s
+[341/591] T_trips_c2_i0.2_s80 day_5095         seed 5: 1,389.09 EUR (obj 1,390.23)  169.85 s
+[342/591] T_segment_c2_i0.2_s40 day_5096         seed 1: 1,516.15 EUR (obj 1,516.15)  166.21 s
+[343/591] T_trips_c2_i0.2_s80 day_5096         seed 1: 1,495.51 EUR (obj 1,495.51)  181.38 s
+[344/591] T_trips_c2_i0.2_s80 day_5096         seed 2: 1,476.96 EUR (obj 1,476.96)  178.38 s
+[345/591] T_segment_c2_i0.2_s40 day_5096         seed 2: 1,492.34 EUR (obj 1,492.34)  173.11 s
+[346/591] T_segment_c2_i0.2_s40 day_5096         seed 3: 1,494.70 EUR (obj 1,494.70)  169.68 s
+[347/591] T_trips_c2_i0.2_s80 day_5096         seed 3: 1,507.57 EUR (obj 1,507.57)  184.83 s
+[348/591] T_trips_c2_i0.2_s80 day_5096         seed 4: 1,488.03 EUR (obj 1,488.03)  182.15 s
+[349/591] T_segment_c2_i0.2_s40 day_5096         seed 4: 1,517.04 EUR (obj 1,517.04)  174.12 s
+[350/591] T_trips_c2_i0.2_s80 day_5097         seed 1: 1,402.75 EUR (obj 1,402.75)  136.83 s
+[351/591] T_segment_c2_i0.2_s40 day_5096         seed 5: 1,526.18 EUR (obj 1,526.18)  174.91 s
+[352/591] T_trips_c2_i0.2_s80 day_5096         seed 5: 1,487.79 EUR (obj 1,488.09)  182.31 s
+[353/591] T_trips_c2_i0.2_s80 day_5097         seed 2: 1,424.21 EUR (obj 1,424.21)  144.2 s
+[354/591] T_segment_c2_i0.2_s40 day_5097         seed 2: 1,412.00 EUR (obj 1,412.00)  131.21 s
+[355/591] T_segment_c2_i0.2_s40 day_5097         seed 1: 1,416.42 EUR (obj 1,416.42)  158.88 s
+[356/591] T_trips_c2_i0.2_s80 day_5097         seed 4: 1,408.06 EUR (obj 1,408.06)  133.71 s
+[357/591] T_trips_c2_i0.2_s80 day_5097         seed 3: 1,412.18 EUR (obj 1,412.18)  163.77 s
+[358/591] T_segment_c2_i0.2_s40 day_5097         seed 3: 1,409.25 EUR (obj 1,409.25)  160.61 s
+[359/591] T_segment_c2_i0.2_s40 day_5097         seed 4: 1,388.34 EUR (obj 1,391.62)  160.14 s
+[360/591] T_trips_c2_i0.2_s80 day_5097         seed 5: 1,405.42 EUR (obj 1,405.42)  136.62 s
+[361/591] T_trips_c2_i0.2_s80 day_5098         seed 1: 1,413.07 EUR (obj 1,413.07)  131.78 s
+[362/591] T_segment_c2_i0.2_s40 day_5097         seed 5: 1,399.42 EUR (obj 1,399.42)  144.16 s
+[363/591] T_segment_c2_i0.2_s40 day_5098         seed 1: 1,423.82 EUR (obj 1,423.82)  129.23 s
+[364/591] T_segment_c2_i0.2_s40 day_5098         seed 2: 1,430.70 EUR (obj 1,430.70)  124.93 s
+[365/591] T_trips_c2_i0.2_s80 day_5098         seed 3: 1,417.30 EUR (obj 1,417.30)  141.45 s
+[366/591] T_trips_c2_i0.2_s80 day_5098         seed 2: 1,445.35 EUR (obj 1,445.35)  155.56 s
+[367/591] T_trips_c2_i0.2_s80 day_5098         seed 4: 1,421.91 EUR (obj 1,421.91)  144.79 s
+[368/591] T_segment_c2_i0.2_s40 day_5098         seed 3: 1,442.28 EUR (obj 1,442.28)  163.9 s
+[369/591] T_segment_c2_i0.2_s40 day_5098         seed 4: 1,445.54 EUR (obj 1,445.54)  162.26 s
+[370/591] T_segment_c2_i0.2_s40 day_5098         seed 5: 1,428.64 EUR (obj 1,428.64)  120.62 s
+[371/591] T_trips_c2_i0.2_s80 day_5098         seed 5: 1,425.13 EUR (obj 1,425.13)  138.98 s
+[372/591] T_segment_c2_i0.2_s40 day_5099         seed 1: 1,382.05 EUR (obj 1,382.05)  115.55 s
+[373/591] T_trips_c2_i0.2_s80 day_5099         seed 1: 1,362.78 EUR (obj 1,362.78)  153.36 s
+[374/591] T_trips_c2_i0.2_s80 day_5099         seed 2: 1,324.76 EUR (obj 1,324.76)  126.54 s
+[375/591] T_segment_c2_i0.2_s40 day_5099         seed 2: 1,384.85 EUR (obj 1,384.85)  149.71 s
+[376/591] T_trips_c2_i0.2_s80 day_5099         seed 4: 1,329.02 EUR (obj 1,329.02)  129.44 s
+[377/591] T_segment_c2_i0.2_s40 day_5099         seed 3: 1,371.84 EUR (obj 1,372.07)  146.57 s
+[378/591] T_trips_c2_i0.2_s80 day_5099         seed 3: 1,316.68 EUR (obj 1,317.04)  164.31 s
+[379/591] T_segment_c2_i0.2_s40 day_5099         seed 4: 1,374.04 EUR (obj 1,374.50)  147.04 s
+[380/591] T_trips_c2_i0.2_s80 day_5099         seed 5: 1,327.78 EUR (obj 1,327.78)  148.24 s
+[381/591] T_segment_c2_i0.2_s40 day_5099         seed 5: 1,401.35 EUR (obj 1,401.51)  146.91 s
+[382/591] T_trips_c2_i0.2_s80 day_5100         seed 1: 1,421.57 EUR (obj 1,422.51)  153.18 s
+[383/591] T_trips_c2_i0.2_s80 day_5100         seed 2: 1,440.20 EUR (obj 1,440.20)  140.47 s
+[384/591] T_segment_c2_i0.2_s40 day_5100         seed 1: 1,418.80 EUR (obj 1,418.80)  161.04 s
+[385/591] T_segment_c2_i0.2_s40 day_5100         seed 2: 1,417.86 EUR (obj 1,417.86)  146.92 s
+[386/591] T_trips_c2_i0.2_s80 day_5100         seed 3: 1,429.00 EUR (obj 1,429.00)  146.67 s
+[387/591] T_segment_c2_i0.2_s40 day_5100         seed 3: 1,441.25 EUR (obj 1,441.25)  152.83 s
+[388/591] T_trips_c2_i0.2_s80 day_5100         seed 4: 1,435.80 EUR (obj 1,436.32)  166.18 s
+[389/591] T_segment_c2_i0.2_s40 day_5100         seed 4: 1,422.13 EUR (obj 1,422.13)  129.29 s
+[390/591] T_trips_c2_i0.2_s80 day_5100         seed 5: 1,406.97 EUR (obj 1,406.97)  154.31 s
+[391/591] T_segment_c2_i0.2_s40 day_5100         seed 5: 1,415.54 EUR (obj 1,415.54)  145.52 s
+[392/591] T_trips_c2_i0.2_s80 day_5001         seed 1 frozen: 1,415.01 EUR (obj 1,415.01)  153.62 s
+[393/591] T_segment_c2_i0.2_s40 day_5001         seed 1 frozen: 1,415.01 EUR (obj 1,415.01)  158.18 s
+[394/591] T_trips_c2_i0.2_s80 day_5001         seed 2 frozen: 1,406.60 EUR (obj 1,412.12)  154.17 s
+[395/591] T_segment_c2_i0.2_s40 day_5001         seed 2 frozen: 1,406.60 EUR (obj 1,412.12)  159.32 s
+[396/591] T_trips_c2_i0.2_s80 day_5001         seed 3 frozen: 1,402.40 EUR (obj 1,402.40)  154.77 s
+[397/591] T_trips_c2_i0.2_s80 day_5001         seed 4 frozen: 1,417.53 EUR (obj 1,417.53)  153.45 s
+[398/591] T_segment_c2_i0.2_s40 day_5001         seed 3 frozen: 1,402.40 EUR (obj 1,402.40)  158.56 s
+[399/591] T_segment_c2_i0.2_s40 day_5001         seed 4 frozen: 1,417.53 EUR (obj 1,417.53)  159.23 s
+[400/591] T_trips_c2_i0.2_s80 day_5001         seed 5 frozen: 1,415.24 EUR (obj 1,415.24)  152.9 s
+[401/591] T_segment_c2_i0.2_s40 day_5001         seed 5 frozen: 1,415.24 EUR (obj 1,415.24)  157.72 s
+[402/591] T_trips_c2_i0.2_s80 day_5002         seed 1 frozen: 1,490.51 EUR (obj 1,493.17)  162.0 s
+[403/591] T_segment_c2_i0.2_s40 day_5002         seed 1 frozen: 1,490.51 EUR (obj 1,493.17)  164.79 s
+[404/591] T_trips_c2_i0.2_s80 day_5002         seed 2 frozen: 1,490.73 EUR (obj 1,490.73)  158.23 s
+[405/591] T_segment_c2_i0.2_s40 day_5002         seed 2 frozen: 1,490.73 EUR (obj 1,490.73)  161.12 s
+[406/591] T_trips_c2_i0.2_s80 day_5002         seed 3 frozen: 1,492.95 EUR (obj 1,492.95)  160.85 s
+[407/591] T_segment_c2_i0.2_s40 day_5002         seed 3 frozen: 1,480.50 EUR (obj 1,480.50)  162.87 s
+[408/591] T_trips_c2_i0.2_s80 day_5002         seed 4 frozen: 1,494.86 EUR (obj 1,494.86)  157.91 s
+[409/591] T_segment_c2_i0.2_s40 day_5002         seed 4 frozen: 1,494.86 EUR (obj 1,494.86)  158.11 s
+[410/591] T_trips_c2_i0.2_s80 day_5002         seed 5 frozen: 1,500.34 EUR (obj 1,500.34)  158.68 s
+[411/591] T_segment_c2_i0.2_s40 day_5002         seed 5 frozen: 1,500.34 EUR (obj 1,500.34)  158.42 s
+[412/591] T_trips_c2_i0.2_s80 day_5003         seed 1 frozen: 1,470.27 EUR (obj 1,471.18)  163.25 s
+[413/591] T_segment_c2_i0.2_s40 day_5003         seed 1 frozen: 1,505.61 EUR (obj 1,505.61)  165.25 s
+[414/591] T_trips_c2_i0.2_s80 day_5003         seed 2 frozen: 1,489.95 EUR (obj 1,493.36)  163.82 s
+[415/591] T_segment_c2_i0.2_s40 day_5003         seed 2 frozen: 1,502.76 EUR (obj 1,502.76)  165.78 s
+[416/591] T_trips_c2_i0.2_s80 day_5003         seed 3 frozen: 1,488.96 EUR (obj 1,488.96)  163.46 s
+[417/591] T_segment_c2_i0.2_s40 day_5003         seed 3 frozen: 1,488.81 EUR (obj 1,488.81)  167.67 s
+[418/591] T_trips_c2_i0.2_s80 day_5003         seed 4 frozen: 1,506.88 EUR (obj 1,509.51)  162.94 s
+[419/591] T_segment_c2_i0.2_s40 day_5003         seed 4 frozen: 1,510.40 EUR (obj 1,510.40)  164.94 s
+[420/591] T_trips_c2_i0.2_s80 day_5003         seed 5 frozen: 1,494.86 EUR (obj 1,495.23)  166.32 s
+[421/591] T_segment_c2_i0.2_s40 day_5003         seed 5 frozen: 1,511.17 EUR (obj 1,511.17)  163.03 s
+[422/591] T_trips_c2_i0.2_s80 day_5004         seed 1 frozen: 1,518.79 EUR (obj 1,518.79)  156.46 s
+[423/591] T_segment_c2_i0.2_s40 day_5004         seed 1 frozen: 1,518.79 EUR (obj 1,518.79)  158.42 s
+[424/591] T_trips_c2_i0.2_s80 day_5004         seed 2 frozen: 1,517.50 EUR (obj 1,517.50)  159.23 s
+[425/591] T_segment_c2_i0.2_s40 day_5004         seed 2 frozen: 1,517.50 EUR (obj 1,517.50)  161.79 s
+[426/591] T_trips_c2_i0.2_s80 day_5004         seed 3 frozen: 1,508.77 EUR (obj 1,508.77)  159.04 s
+[427/591] T_segment_c2_i0.2_s40 day_5004         seed 3 frozen: 1,514.25 EUR (obj 1,514.25)  161.96 s
+[428/591] T_trips_c2_i0.2_s80 day_5004         seed 4 frozen: 1,514.10 EUR (obj 1,514.10)  159.62 s
+[429/591] T_segment_c2_i0.2_s40 day_5004         seed 4 frozen: 1,515.65 EUR (obj 1,515.65)  163.14 s
+[430/591] T_trips_c2_i0.2_s80 day_5004         seed 5 frozen: 1,514.50 EUR (obj 1,514.50)  160.55 s
+[431/591] T_segment_c2_i0.2_s40 day_5004         seed 5 frozen: 1,519.56 EUR (obj 1,519.56)  162.42 s
+[432/591] T_trips_c2_i0.2_s80 day_5005         seed 1 frozen: 1,471.17 EUR (obj 1,473.92)  158.58 s
+[433/591] T_segment_c2_i0.2_s40 day_5005         seed 1 frozen: 1,486.60 EUR (obj 1,486.60)  160.74 s
+[434/591] T_trips_c2_i0.2_s80 day_5005         seed 2 frozen: 1,479.50 EUR (obj 1,479.50)  159.12 s
+[435/591] T_segment_c2_i0.2_s40 day_5005         seed 2 frozen: 1,467.28 EUR (obj 1,467.29)  160.57 s
+[436/591] T_trips_c2_i0.2_s80 day_5005         seed 3 frozen: 1,473.79 EUR (obj 1,478.44)  157.77 s
+[437/591] T_segment_c2_i0.2_s40 day_5005         seed 3 frozen: 1,473.79 EUR (obj 1,478.44)  159.15 s
+[438/591] T_trips_c2_i0.2_s80 day_5005         seed 4 frozen: 1,485.39 EUR (obj 1,485.39)  159.86 s
+[439/591] T_segment_c2_i0.2_s40 day_5005         seed 4 frozen: 1,485.39 EUR (obj 1,485.39)  160.77 s
+[440/591] T_trips_c2_i0.2_s80 day_5005         seed 5 frozen: 1,494.26 EUR (obj 1,495.50)  158.86 s
+[441/591] T_segment_c2_i0.2_s40 day_5005         seed 5 frozen: 1,487.61 EUR (obj 1,487.61)  160.0 s
+[442/591] T_trips_c2_i0.2_s80 day_5006         seed 1 frozen: 1,559.82 EUR (obj 1,559.82)  163.54 s
+[443/591] T_segment_c2_i0.2_s40 day_5006         seed 1 frozen: 1,556.79 EUR (obj 1,559.64)  167.09 s
+[444/591] T_trips_c2_i0.2_s80 day_5006         seed 2 frozen: 1,540.75 EUR (obj 1,540.77)  163.93 s
+[445/591] T_segment_c2_i0.2_s40 day_5006         seed 2 frozen: 1,548.36 EUR (obj 1,548.36)  167.83 s
+[446/591] T_trips_c2_i0.2_s80 day_5006         seed 3 frozen: 1,505.42 EUR (obj 1,505.42)  164.13 s
+[447/591] T_segment_c2_i0.2_s40 day_5006         seed 3 frozen: 1,553.95 EUR (obj 1,553.95)  166.95 s
+[448/591] T_trips_c2_i0.2_s80 day_5006         seed 4 frozen: 1,533.13 EUR (obj 1,533.13)  168.11 s
+[449/591] T_segment_c2_i0.2_s40 day_5006         seed 4 frozen: 1,562.76 EUR (obj 1,562.76)  164.25 s
+[450/591] T_trips_c2_i0.2_s80 day_5006         seed 5 frozen: 1,555.14 EUR (obj 1,555.14)  163.17 s
+[451/591] T_segment_c2_i0.2_s40 day_5006         seed 5 frozen: 1,529.96 EUR (obj 1,530.11)  166.12 s
+[452/591] T_trips_c2_i0.2_s80 day_5007         seed 1 frozen: 1,505.97 EUR (obj 1,506.43)  166.59 s
+[453/591] T_segment_c2_i0.2_s40 day_5007         seed 1 frozen: 1,448.11 EUR (obj 1,448.57)  164.83 s
+[454/591] T_trips_c2_i0.2_s80 day_5007         seed 2 frozen: 1,558.08 EUR (obj 1,558.08)  162.01 s
+[455/591] T_segment_c2_i0.2_s40 day_5007         seed 2 frozen: 1,542.68 EUR (obj 1,542.68)  164.06 s
+[456/591] T_trips_c2_i0.2_s80 day_5007         seed 3 frozen: 1,513.50 EUR (obj 1,513.96)  162.76 s
+[457/591] T_segment_c2_i0.2_s40 day_5007         seed 3 frozen: 1,497.01 EUR (obj 1,497.01)  165.09 s
+[458/591] T_trips_c2_i0.2_s80 day_5007         seed 4 frozen: 1,563.33 EUR (obj 1,563.44)  162.68 s
+[459/591] T_segment_c2_i0.2_s40 day_5007         seed 4 frozen: 1,570.09 EUR (obj 1,570.09)  166.25 s
+[460/591] T_trips_c2_i0.2_s80 day_5007         seed 5 frozen: 1,525.27 EUR (obj 1,525.27)  163.9 s
+[461/591] T_segment_c2_i0.2_s40 day_5007         seed 5 frozen: 1,513.79 EUR (obj 1,513.79)  162.19 s
+[462/591] T_trips_c2_i0.2_s80 day_5008         seed 1 frozen: 1,561.63 EUR (obj 1,561.63)  160.49 s
+[463/591] T_segment_c2_i0.2_s40 day_5008         seed 1 frozen: 1,561.63 EUR (obj 1,561.63)  161.57 s
+[464/591] T_trips_c2_i0.2_s80 day_5008         seed 2 frozen: 1,538.63 EUR (obj 1,538.63)  158.78 s
+[465/591] T_segment_c2_i0.2_s40 day_5008         seed 2 frozen: 1,527.37 EUR (obj 1,527.37)  161.25 s
+[466/591] T_trips_c2_i0.2_s80 day_5008         seed 3 frozen: 1,518.49 EUR (obj 1,522.74)  160.41 s
+[467/591] T_segment_c2_i0.2_s40 day_5008         seed 3 frozen: 1,540.12 EUR (obj 1,544.65)  160.89 s
+[468/591] T_trips_c2_i0.2_s80 day_5008         seed 4 frozen: 1,553.02 EUR (obj 1,553.02)  159.43 s
+[469/591] T_segment_c2_i0.2_s40 day_5008         seed 4 frozen: 1,542.46 EUR (obj 1,542.46)  160.91 s
+[470/591] T_trips_c2_i0.2_s80 day_5008         seed 5 frozen: 1,532.05 EUR (obj 1,532.05)  158.95 s
+[471/591] T_segment_c2_i0.2_s40 day_5008         seed 5 frozen: 1,529.08 EUR (obj 1,529.08)  161.71 s
+[472/591] T_trips_c2_i0.2_s80 day_5009         seed 1 frozen: 1,517.38 EUR (obj 1,517.38)  158.67 s
+[473/591] T_segment_c2_i0.2_s40 day_5009         seed 1 frozen: 1,524.07 EUR (obj 1,524.07)  160.6 s
+[474/591] T_trips_c2_i0.2_s80 day_5009         seed 2 frozen: 1,507.97 EUR (obj 1,510.77)  157.51 s
+[475/591] T_segment_c2_i0.2_s40 day_5009         seed 2 frozen: 1,525.56 EUR (obj 1,525.56)  158.56 s
+[476/591] T_trips_c2_i0.2_s80 day_5009         seed 3 frozen: 1,522.95 EUR (obj 1,522.95)  159.78 s
+[477/591] T_segment_c2_i0.2_s40 day_5009         seed 3 frozen: 1,522.95 EUR (obj 1,522.95)  159.35 s
+[478/591] T_trips_c2_i0.2_s80 day_5009         seed 4 frozen: 1,528.28 EUR (obj 1,528.28)  159.4 s
+[479/591] T_segment_c2_i0.2_s40 day_5009         seed 4 frozen: 1,528.28 EUR (obj 1,528.28)  159.85 s
+[480/591] T_trips_c2_i0.2_s80 day_5009         seed 5 frozen: 1,518.10 EUR (obj 1,518.10)  160.41 s
+[481/591] T_segment_c2_i0.2_s40 day_5009         seed 5 frozen: 1,524.78 EUR (obj 1,524.78)  157.26 s
+[482/591] T_trips_c2_i0.2_s80 day_5010         seed 1 frozen: 1,406.60 EUR (obj 1,406.60)  158.52 s
+[483/591] T_segment_c2_i0.2_s40 day_5010         seed 1 frozen: 1,423.37 EUR (obj 1,423.37)  162.33 s
+[484/591] T_trips_c2_i0.2_s80 day_5010         seed 2 frozen: 1,424.52 EUR (obj 1,424.52)  158.72 s
+[485/591] T_segment_c2_i0.2_s40 day_5010         seed 2 frozen: 1,427.58 EUR (obj 1,427.58)  161.73 s
+[486/591] T_trips_c2_i0.2_s80 day_5010         seed 3 frozen: 1,431.00 EUR (obj 1,431.00)  159.26 s
+[487/591] T_trips_c2_i0.2_s80 day_5010         seed 4 frozen: 1,426.17 EUR (obj 1,430.79)  159.12 s
+[488/591] T_segment_c2_i0.2_s40 day_5010         seed 3 frozen: 1,431.00 EUR (obj 1,431.00)  163.39 s
+[489/591] T_segment_c2_i0.2_s40 day_5010         seed 4 frozen: 1,426.17 EUR (obj 1,430.79)  161.51 s
+[490/591] T_trips_c2_i0.2_s80 day_5010         seed 5 frozen: 1,429.34 EUR (obj 1,429.34)  166.08 s
+[491/591] T_segment_c2_i0.2_s40 day_5010         seed 5 frozen: 1,429.34 EUR (obj 1,429.34)  165.67 s
+[492/591] T_trips_c2_i0.2_s80 day_5011         seed 1 frozen: 1,522.25 EUR (obj 1,522.25)  164.93 s
+[493/591] T_segment_c2_i0.2_s40 day_5011         seed 1 frozen: 1,451.13 EUR (obj 1,451.15)  168.5 s
+[494/591] T_trips_c2_i0.2_s80 day_5011         seed 2 frozen: 1,520.81 EUR (obj 1,520.81)  164.12 s
+[495/591] T_segment_c2_i0.2_s40 day_5011         seed 2 frozen: 1,508.86 EUR (obj 1,508.86)  168.15 s
+[496/591] T_trips_c2_i0.2_s80 day_5011         seed 3 frozen: 1,507.96 EUR (obj 1,507.96)  165.64 s
+[497/591] T_segment_c2_i0.2_s40 day_5011         seed 3 frozen: 1,472.29 EUR (obj 1,472.29)  165.26 s
+[498/591] T_trips_c2_i0.2_s80 day_5011         seed 4 frozen: 1,526.09 EUR (obj 1,526.09)  162.4 s
+[499/591] T_segment_c2_i0.2_s40 day_5011         seed 4 frozen: 1,526.09 EUR (obj 1,526.09)  161.82 s
+[500/591] T_trips_c2_i0.2_s80 day_5011         seed 5 frozen: 1,500.16 EUR (obj 1,500.16)  159.95 s
+[501/591] T_segment_c2_i0.2_s40 day_5011         seed 5 frozen: 1,521.48 EUR (obj 1,522.38)  162.52 s
+[502/591] T_trips_c2_i0.2_s80 day_5012         seed 1 frozen: 1,475.97 EUR (obj 1,475.97)  161.05 s
+[503/591] T_segment_c2_i0.2_s40 day_5012         seed 1 frozen: 1,500.38 EUR (obj 1,502.42)  163.68 s
+[504/591] T_trips_c2_i0.2_s80 day_5012         seed 2 frozen: 1,485.47 EUR (obj 1,485.47)  161.43 s
+[505/591] T_segment_c2_i0.2_s40 day_5012         seed 2 frozen: 1,494.50 EUR (obj 1,494.50)  163.97 s
+[506/591] T_trips_c2_i0.2_s80 day_5012         seed 3 frozen: 1,474.64 EUR (obj 1,474.64)  159.39 s
+[507/591] T_segment_c2_i0.2_s40 day_5012         seed 3 frozen: 1,492.78 EUR (obj 1,492.78)  161.45 s
+[508/591] T_trips_c2_i0.2_s80 day_5012         seed 4 frozen: 1,493.16 EUR (obj 1,493.16)  161.7 s
+[509/591] T_segment_c2_i0.2_s40 day_5012         seed 4 frozen: 1,493.16 EUR (obj 1,493.16)  163.9 s
+[510/591] T_trips_c2_i0.2_s80 day_5012         seed 5 frozen: 1,490.96 EUR (obj 1,490.96)  160.94 s
+[511/591] T_segment_c2_i0.2_s40 day_5012         seed 5 frozen: 1,493.50 EUR (obj 1,493.50)  161.59 s
+[512/591] T_trips_c2_i0.2_s80 day_5013         seed 1 frozen: 1,514.32 EUR (obj 1,514.32)  161.66 s
+[513/591] T_segment_c2_i0.2_s40 day_5013         seed 1 frozen: 1,514.40 EUR (obj 1,514.40)  164.52 s
+[514/591] T_trips_c2_i0.2_s80 day_5013         seed 2 frozen: 1,521.37 EUR (obj 1,521.37)  163.39 s
+[515/591] T_segment_c2_i0.2_s40 day_5013         seed 2 frozen: 1,511.37 EUR (obj 1,511.99)  163.67 s
+[516/591] T_trips_c2_i0.2_s80 day_5013         seed 3 frozen: 1,521.91 EUR (obj 1,521.91)  162.53 s
+[517/591] T_segment_c2_i0.2_s40 day_5013         seed 3 frozen: 1,525.17 EUR (obj 1,525.17)  163.81 s
+[518/591] T_trips_c2_i0.2_s80 day_5013         seed 4 frozen: 1,520.71 EUR (obj 1,520.71)  164.03 s
+[519/591] T_segment_c2_i0.2_s40 day_5013         seed 4 frozen: 1,520.71 EUR (obj 1,520.71)  161.52 s
+[520/591] T_trips_c2_i0.2_s80 day_5013         seed 5 frozen: 1,516.74 EUR (obj 1,516.74)  160.92 s
+[521/591] T_segment_c2_i0.2_s40 day_5013         seed 5 frozen: 1,516.74 EUR (obj 1,516.74)  164.46 s
+[522/591] T_trips_c2_i0.2_s80 day_5014         seed 1 frozen: 1,453.79 EUR (obj 1,453.79)  158.17 s
+[523/591] T_segment_c2_i0.2_s40 day_5014         seed 1 frozen: 1,453.79 EUR (obj 1,453.79)  163.05 s
+[524/591] T_trips_c2_i0.2_s80 day_5014         seed 2 frozen: 1,487.10 EUR (obj 1,487.11)  157.63 s
+[525/591] T_segment_c2_i0.2_s40 day_5014         seed 2 frozen: 1,498.40 EUR (obj 1,498.40)  162.67 s
+[526/591] T_trips_c2_i0.2_s80 day_5014         seed 3 frozen: 1,482.22 EUR (obj 1,482.22)  158.74 s
+[527/591] T_segment_c2_i0.2_s40 day_5014         seed 3 frozen: 1,482.22 EUR (obj 1,482.22)  160.24 s
+[528/591] T_trips_c2_i0.2_s80 day_5014         seed 4 frozen: 1,480.60 EUR (obj 1,480.60)  158.04 s
+[529/591] T_segment_c2_i0.2_s40 day_5014         seed 4 frozen: 1,480.60 EUR (obj 1,480.60)  159.46 s
+[530/591] T_trips_c2_i0.2_s80 day_5014         seed 5 frozen: 1,480.05 EUR (obj 1,480.05)  157.03 s
+[531/591] T_segment_c2_i0.2_s40 day_5014         seed 5 frozen: 1,480.05 EUR (obj 1,480.05)  157.7 s
+[532/591] T_trips_c2_i0.2_s80 day_5015         seed 1 frozen: 1,554.01 EUR (obj 1,554.01)  160.48 s
+[533/591] T_segment_c2_i0.2_s40 day_5015         seed 1 frozen: 1,554.01 EUR (obj 1,554.01)  161.57 s
+[534/591] T_trips_c2_i0.2_s80 day_5015         seed 2 frozen: 1,552.62 EUR (obj 1,552.62)  157.86 s
+[535/591] T_segment_c2_i0.2_s40 day_5015         seed 2 frozen: 1,552.62 EUR (obj 1,552.62)  159.43 s
+[536/591] T_trips_c2_i0.2_s80 day_5015         seed 3 frozen: 1,532.24 EUR (obj 1,534.53)  159.0 s
+[537/591] T_segment_c2_i0.2_s40 day_5015         seed 3 frozen: 1,532.24 EUR (obj 1,534.53)  162.75 s
+[538/591] T_trips_c2_i0.2_s80 day_5015         seed 4 frozen: 1,554.91 EUR (obj 1,554.91)  160.93 s
+[539/591] T_trips_c2_i0.2_s80 day_5015         seed 5 frozen: 1,545.95 EUR (obj 1,545.95)  159.11 s
+[540/591] T_segment_c2_i0.2_s40 day_5015         seed 4 frozen: 1,554.91 EUR (obj 1,554.91)  162.81 s
+[541/591] T_segment_c2_i0.2_s40 day_5015         seed 5 frozen: 1,545.95 EUR (obj 1,545.95)  164.59 s
+[542/591] T_trips_c2_i0.2_s80 day_5016         seed 1 frozen: 1,539.74 EUR (obj 1,539.74)  163.36 s
+[543/591] T_segment_c2_i0.2_s40 day_5016         seed 1 frozen: 1,569.80 EUR (obj 1,569.80)  164.88 s
+[544/591] T_trips_c2_i0.2_s80 day_5016         seed 2 frozen: 1,556.97 EUR (obj 1,556.97)  164.87 s
+[545/591] T_segment_c2_i0.2_s40 day_5016         seed 2 frozen: 1,527.09 EUR (obj 1,527.09)  165.01 s
+[546/591] T_trips_c2_i0.2_s80 day_5016         seed 3 frozen: 1,563.07 EUR (obj 1,563.87)  162.65 s
+[547/591] T_segment_c2_i0.2_s40 day_5016         seed 3 frozen: 1,553.50 EUR (obj 1,553.50)  167.44 s
+[548/591] T_trips_c2_i0.2_s80 day_5016         seed 4 frozen: 1,556.86 EUR (obj 1,556.86)  163.29 s
+[549/591] T_segment_c2_i0.2_s40 day_5016         seed 4 frozen: 1,556.86 EUR (obj 1,556.86)  165.1 s
+[550/591] T_trips_c2_i0.2_s80 day_5016         seed 5 frozen: 1,548.04 EUR (obj 1,548.04)  162.26 s
+[551/591] T_trips_c2_i0.2_s80 day_5017         seed 1 frozen: 1,502.14 EUR (obj 1,502.14)  159.26 s
+[552/591] T_segment_c2_i0.2_s40 day_5016         seed 5 frozen: 1,540.77 EUR (obj 1,541.65)  164.88 s
+[553/591] T_segment_c2_i0.2_s40 day_5017         seed 1 frozen: 1,502.14 EUR (obj 1,502.14)  164.09 s
+[554/591] T_trips_c2_i0.2_s80 day_5017         seed 2 frozen: 1,506.46 EUR (obj 1,506.46)  164.75 s
+[555/591] T_segment_c2_i0.2_s40 day_5017         seed 2 frozen: 1,486.31 EUR (obj 1,486.31)  164.64 s
+[556/591] T_trips_c2_i0.2_s80 day_5017         seed 3 frozen: 1,499.53 EUR (obj 1,499.53)  163.48 s
+[557/591] T_segment_c2_i0.2_s40 day_5017         seed 3 frozen: 1,499.53 EUR (obj 1,499.53)  163.6 s
+[558/591] T_trips_c2_i0.2_s80 day_5017         seed 4 frozen: 1,508.01 EUR (obj 1,508.01)  162.93 s
+[559/591] T_segment_c2_i0.2_s40 day_5017         seed 4 frozen: 1,506.39 EUR (obj 1,506.39)  165.42 s
+[560/591] T_trips_c2_i0.2_s80 day_5017         seed 5 frozen: 1,487.53 EUR (obj 1,487.53)  162.11 s
+[561/591] T_segment_c2_i0.2_s40 day_5017         seed 5 frozen: 1,487.53 EUR (obj 1,487.53)  166.29 s
+[562/591] T_trips_c2_i0.2_s80 day_5018         seed 1 frozen: 1,542.09 EUR (obj 1,542.09)  166.21 s
+[563/591] T_segment_c2_i0.2_s40 day_5018         seed 1 frozen: 1,551.16 EUR (obj 1,551.16)  168.73 s
+[564/591] T_trips_c2_i0.2_s80 day_5018         seed 2 frozen: 1,488.74 EUR (obj 1,490.24)  163.86 s
+[565/591] T_segment_c2_i0.2_s40 day_5018         seed 2 frozen: 1,487.70 EUR (obj 1,489.59)  166.79 s
+[566/591] T_trips_c2_i0.2_s80 day_5018         seed 3 frozen: 1,462.64 EUR (obj 1,462.64)  165.61 s
+[567/591] T_segment_c2_i0.2_s40 day_5018         seed 3 frozen: 1,500.43 EUR (obj 1,500.43)  165.6 s
+[568/591] T_trips_c2_i0.2_s80 day_5018         seed 4 frozen: 1,481.37 EUR (obj 1,481.37)  167.1 s
+[569/591] T_segment_c2_i0.2_s40 day_5018         seed 4 frozen: 1,483.89 EUR (obj 1,483.89)  166.19 s
+[570/591] T_trips_c2_i0.2_s80 day_5018         seed 5 frozen: 1,519.75 EUR (obj 1,519.75)  162.55 s
+[571/591] T_segment_c2_i0.2_s40 day_5018         seed 5 frozen: 1,554.54 EUR (obj 1,554.54)  162.44 s
+[572/591] T_trips_c2_i0.2_s80 day_5019         seed 1 frozen: 1,634.00 EUR (obj 1,634.00)  169.69 s
+[573/591] T_segment_c2_i0.2_s40 day_5019         seed 1 frozen: 1,674.97 EUR (obj 1,676.05)  171.4 s
+[574/591] T_trips_c2_i0.2_s80 day_5019         seed 2 frozen: 1,562.39 EUR (obj 1,562.63)  170.67 s
+[575/591] T_segment_c2_i0.2_s40 day_5019         seed 2 frozen: 1,615.92 EUR (obj 1,615.92)  169.96 s
+[576/591] T_trips_c2_i0.2_s80 day_5019         seed 3 frozen: 1,585.28 EUR (obj 1,585.28)  169.49 s
+[577/591] T_segment_c2_i0.2_s40 day_5019         seed 3 frozen: 1,598.03 EUR (obj 1,598.03)  171.74 s
+[578/591] T_trips_c2_i0.2_s80 day_5019         seed 4 frozen: 1,647.92 EUR (obj 1,647.92)  172.35 s
+[579/591] T_segment_c2_i0.2_s40 day_5019         seed 4 frozen: 1,717.60 EUR (obj 1,717.60)  170.16 s
+[580/591] T_trips_c2_i0.2_s80 day_5019         seed 5 frozen: 1,624.37 EUR (obj 1,627.86)  172.2 s
+[581/591] T_segment_c2_i0.2_s40 day_5019         seed 5 frozen: 1,604.06 EUR (obj 1,604.06)  171.44 s
+[582/591] T_trips_c2_i0.2_s80 day_5020         seed 1 frozen: 1,497.57 EUR (obj 1,497.57)  162.5 s
+[583/591] T_segment_c2_i0.2_s40 day_5020         seed 1 frozen: 1,503.97 EUR (obj 1,503.97)  162.16 s
+[584/591] T_trips_c2_i0.2_s80 day_5020         seed 2 frozen: 1,464.70 EUR (obj 1,465.57)  158.9 s
+[585/591] T_segment_c2_i0.2_s40 day_5020         seed 2 frozen: 1,501.78 EUR (obj 1,501.78)  159.38 s
+[586/591] T_trips_c2_i0.2_s80 day_5020         seed 3 frozen: 1,444.87 EUR (obj 1,444.87)  156.22 s
+[587/591] T_segment_c2_i0.2_s40 day_5020         seed 3 frozen: 1,496.25 EUR (obj 1,496.25)  156.17 s
+[588/591] T_trips_c2_i0.2_s80 day_5020         seed 4 frozen: 1,504.68 EUR (obj 1,504.68)  140.89 s
+[589/591] T_segment_c2_i0.2_s40 day_5020         seed 4 frozen: 1,504.68 EUR (obj 1,504.68)  140.37 s
+[590/591] T_trips_c2_i0.2_s80 day_5020         seed 5 frozen: 1,500.00 EUR (obj 1,500.00)  120.83 s
+[591/591] T_segment_c2_i0.2_s40 day_5020         seed 5 frozen: 1,500.00 EUR (obj 1,500.00)  94.77 s
+Saved comparison\test100\report.html
+2026-11-30 02:42 test100: done, 1000 runs
+2026-11-30 02:42 test100: independent evaluator: 1200 of 1200 plans pass
+wrote C:\Users\munna\Desktop\ELTE\Project\industrial-transport\output\tuning_result and C:\Users\munna\Desktop\ELTE\Project\industrial-transport\output\testing_result
+2026-11-30 02:42 result folders written
+2026-11-30 02:42 all done

@@ -1,0 +1,11 @@
+Rules, written on 2026-11-30 at 00:10, before any run on a test day (trials on
+tuning day 8021 had been seen):
+1. Days: test days 5001-5020, the first 20 of the 100-day test.  Seeds 1-5.
+2. PyVRP gets 100 s with 90 % of the cargo volume, then 90 s of local search make
+   its plan obey all our rules: about the time of a Tuned PSO run tonight (190 s).
+   7 runs at once on the same laptop, like the swarm.
+3. Tuned PSO and Basic PSO: the stored runs of the 100-day test, nothing is rerun.
+4. Every plan is scored by experiments/evaluate_plan.py with all our rules.
+5. Reported: PyVRP alone (it does not know the minimum of 10 customers) and PyVRP
+   + repair; mean over the seeds per day, paired differences over the 20 days,
+   Wilcoxon p.  Reported whatever the result is.

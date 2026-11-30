@@ -97,6 +97,11 @@ def paired(t: dict, m: str, ref: str) -> dict:
     return {"mean": st.fmean(d), "low": st.fmean(d) - half, "high": st.fmean(d) + half, "wins": sum(x < 0 for x in d), "n": n, "d": d}
 
 
+def p_value(d: list[float]) -> float:
+    from scipy.stats import wilcoxon
+    return float(wilcoxon(d).pvalue) if any(d) else 1.0
+
+
 def heavy_days(rows: list[dict]) -> set:
     """Days where a start plan breaks the 16 h day: its huge penalty would hide everything else."""
     from experiments.tuning_page import HEAVY
@@ -415,20 +420,23 @@ def testing(dec: dict) -> None:
     t = tp.table(rows)
     s = summary(rows, TODAY)
     mine = [r for r in rows if r["method"] == tuned]
-    gain = [float(r["start_cost"]) - float(r["objective"]) for r in mine]
+    heavy = heavy_days(rows)
+    light = [r for r in mine if r["instance"] not in heavy] or mine
+    gain = [float(r["start_cost"]) - float(r["objective"]) for r in light]
     me = next(r for r in s if r["name"] == tuned)
     ndays = len({r["instance"] for r in mine})
     body = [f"<div class=box><b>{html.escape(label(tuned))}</b> on {ndays} days that were never used before, {len(mine)} runs with seeds 1-5: mean cost <b>{me['mean_cost']:,.2f} €</b>, "
-            f"{me['feasible_pct']:.1f} % of the plans keep all hard rules, {st.fmean(gain):.1f} € cheaper than the best start plan ({100 * st.fmean(gain) / st.fmean(float(r['start_cost']) for r in mine):.1f} %).</div>",
-            "<h2>Result</h2>", stage_table(s), img(chart_start(charts, "start_and_result.png", rows, tuned)),
+            f"{me['feasible_pct']:.1f} % of the plans keep all hard rules, {st.fmean(gain):.1f} € cheaper than the best start plan ({100 * st.fmean(gain) / st.fmean(float(r['start_cost']) for r in light):.1f} %).</div>",
+            f"<p>Heavy days (a start plan breaks the 16 h day, so its penalty is thousands of €): {', '.join(sorted(heavy)) or 'none'}. They count in every cost comparison, but not in the start costs, the improvement, the shares and the convergence chart.</p>",
+            "<h2>Result</h2>", stage_table(s), img(chart_start(charts, "start_and_result.png", light, tuned)),
             img(chart_hist(charts, "improvement.png", gain, "€ saved against the best start plan of the run", "Improvement per run"))]
     if tuned != TODAY and TODAY in t:
         p = paired(t, tuned, TODAY)
-        body += [f"<h2>Against Basic PSO</h2><p>{p['mean']:+.1f} € per day (95 % interval {p['low']:+.1f} to {p['high']:+.1f}), cheaper on {p['wins']} of {p['n']} days.</p>",
+        body += [f"<h2>Against Basic PSO</h2><p>{p['mean']:+.1f} € per day (95 % interval {p['low']:+.1f} to {p['high']:+.1f}), cheaper on {p['wins']} of {p['n']} days, Wilcoxon p = {p_value(p['d']):.2g}.</p>",
                  img(chart_days(charts, "day_by_day.png", t, tuned, TODAY, "Tuned PSO minus Basic PSO, day by day"))]
     else:
         body.append("<h2>Against Basic PSO</h2><p>The tuning did not change the default, so there is no second version to compare.</p>")
-    body += ["<h2>Where the improvement comes from</h2>", img(chart_sources(charts, "sources.png", rows, tuned)),
+    body += ["<h2>Where the improvement comes from</h2>", img(chart_sources(charts, "sources.png", light, tuned)),
              "<p>The swarm step includes the 2-opt inside each trip that is part of scoring a plan. Switching the learning off is the cleaner test:</p>"]
     if off:
         on = [r for r in mine if r["instance"] in {x["instance"] for x in off}]
@@ -442,7 +450,7 @@ def testing(dec: dict) -> None:
         per_seed.setdefault(seed, []).append(x)
     body += ["<h2>Seeds</h2>", tab(["Seed", "Mean €", "Best €", "Worst €"], [[k, f"{st.fmean(v):,.1f}", f"{min(v):,.1f}", f"{max(v):,.1f}"] for k, v in sorted(per_seed.items())]),
              f"<p>On one day the best and the worst of the five seeds differ by {spread(t, tuned):.1f} % on average. Best of five seeds: {st.fmean(min(x for (d2, _), x in t[tuned].items() if d2 == d) for d in {k[0] for k in t[tuned]}):,.1f} € per day.</p>",
-             img(chart_curve(charts, "convergence.png", "test100", list(dict.fromkeys([tuned, TODAY])), "How the cost falls during a run (mean of all runs)")),
+             img(chart_curve(charts, "convergence.png", "test100", list(dict.fromkeys([tuned, TODAY])), "How the cost falls during a run (mean of all runs, without the heavy days)")),
              "<h2>How to read this</h2><p>The test days have the same 250 addresses as the tuning days but other orders, so the result holds for this customer set. The memetic method was left out of this test. "
              "There is no known optimum for these days, so the numbers show improvement, not distance to the best possible plan.</p>"]
     (TESTING / "report.html").write_text(page("Testing result: 100 unused days", body), encoding="utf-8")

@@ -33,7 +33,7 @@ import traceback
 from concurrent.futures import ProcessPoolExecutor, as_completed
 from datetime import datetime
 from pathlib import Path
-from time import perf_counter
+from time import perf_counter, sleep
 
 import numpy as np
 
@@ -222,6 +222,17 @@ def load_rows(path: Path) -> list[dict]:
         return []
     with path.open(encoding="utf-8", newline="") as f:
         return list(csv.DictReader(f))
+
+
+def retry(write, tries: int = 600, wait: float = 1.0):
+    """Call ``write`` until no other program (git, a virus scanner) locks its file."""
+    for k in range(tries):
+        try:
+            return write()
+        except OSError:
+            if k == tries - 1:
+                raise
+            sleep(wait)
 
 
 def append_row(path: Path, row: dict) -> None:
@@ -688,9 +699,9 @@ def main(argv: list[str] | None = None) -> Path:
           f"budget {args.budget}: {len(jobs)} runs ({len(jobs) - len(todo)} already done)")
 
     def store(job, row, curve, k, n):
-        append_row(runs_path, row)
+        retry(lambda: append_row(runs_path, row))
         curves[run_key(job["method"], job["instance"], job["seed"], job["freeze"])] = curve
-        curves_path.write_text(json.dumps(curves), encoding="utf-8")
+        retry(lambda: curves_path.write_text(json.dumps(curves), encoding="utf-8"))
         tag = " frozen" if job["freeze"] else ""
         res = row["error"] or f"{_f(row['real_cost']):,.2f} EUR (obj {_f(row['objective']):,.2f})"
         print(f"[{k}/{n}] {job['method']:<10} {job['instance']:<16} seed {job['seed']}{tag}: "

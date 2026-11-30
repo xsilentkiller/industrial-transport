@@ -61,5 +61,33 @@
   "swarm_share": 0.9969658843953324,
   "adopted": true,
   "tuned": "T_trips_c2_i0.2_s80"
- }
+ },
+ "judged": {
+  "plans": 1200,
+  "failed": 0,
+  "first_failed": []
+ },
+ "test": {
+  "T_trips_c2_i0.2_s80": 1421.0068226,
+  "T_segment_c2_i0.2_s40": 1436.2727212
+ },
+ "settings": {
+  "T_trips_c2_i0.2_s80": {
+   "swarm_size": 80,
+   "inertia": 0.2,
+   "c1": 2.0,
+   "c2": 2.0,
+   "mutation_moves": 1,
+   "relink": "trips"
+  },
+  "T_segment_c2_i0.2_s40": {
+   "swarm_size": 40,
+   "inertia": 0.2,
+   "c1": 2.0,
+   "c2": 2.0,
+   "mutation_moves": 1,
+   "relink": "segment"
+  }
+ },
+ "finished": "2026-11-30 02:42"
 }

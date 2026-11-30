@@ -34,6 +34,7 @@ ABOUT = {
     "test_tune_pipeline": "rules of the 100-day tuning, pause before test | made-up results",
     "test_tuning_report": "tuning report and web page                    | made-up results",
     "test_evaluate_plan": "independent evaluator, saved plans            | data/osm + data/road_ga",
+    "test_benchmark_report": "report of the trip price runs              | synthetic",
     "test_pso_cluster": "cluster-centre PSO (C)                        | data/osm",
     "test_instrumented_pso": "budgeted, credited memetic PSO            | data/base",
     "test_compare_methods": "comparison: runs, resume, configs, report | synthetic instances",
