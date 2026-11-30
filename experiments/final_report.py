@@ -1,6 +1,6 @@
 """The final report: one home page and the three reports in one design.
 
-    python -m experiments.final_report        # -> output/final_report/
+    python -m experiments.final_report        # -> output/final_report/ and live-simulator/public/reports/
 
     index.html            what was done, the results, links to the reports
     problem.html          constraints, data generation, schemas, formulas, research
@@ -33,6 +33,7 @@ from experiments.b_variants import TODAY
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "output" / "final_report"
+SIMULATOR = ROOT / "live-simulator" / "public" / "reports"
 TITLE = "Furniture Delivery with a Particle Swarm"
 PAGES = [("index.html", "Home"), ("problem.html", "Problem and method"), ("final_test.html", "Final test"), ("tuning.html", "Tuning"), ("day.html", "One day")]
 TUNED, BASIC = ("Tuned PSO", fc.TUNED), ("Basic PSO", fc.BASIC)
@@ -505,5 +506,19 @@ def build(out: Path = OUT) -> Path:
     return out
 
 
+def publish(out: Path = OUT, site: Path = SIMULATOR) -> Path:
+    """The same pages for the live simulator, with a link back to it in the menu of every page."""
+    (site / "data").mkdir(parents=True, exist_ok=True)
+    back = '<a href="../index.html">Simulator</a>'
+    for p in sorted(out.glob("*.html")):
+        text = p.read_text(encoding="utf-8")
+        mark = 'aria-label="Reports"><div class="in">'
+        (site / p.name).write_text(text.replace(mark, mark + back, 1), encoding="utf-8")
+    for p in sorted((out / "data").iterdir()):
+        shutil.copyfile(p, site / "data" / p.name)
+    return site
+
+
 if __name__ == "__main__":
     print(build() / "index.html")
+    print(publish() / "index.html")

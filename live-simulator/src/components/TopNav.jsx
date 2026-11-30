@@ -6,6 +6,7 @@ export default function TopNav({ page, day }) {
       <a className="logo" href="#/" aria-label="PSO Delivery Simulator, start page"><i>P</i><i>S</i><i>O</i><span>Delivery Simulator</span></a>
       <nav aria-label="Pages">
         {links.map(([id, href, text]) => <a key={id} href={href} aria-current={page === id ? 'page' : undefined}>{text}</a>)}
+        <a href="./reports/index.html">Reports</a>
       </nav>
     </header>
   );

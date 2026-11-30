@@ -15,6 +15,12 @@ npm run build        # checks every package, then builds dist/
 npm run preview      # the built site
 ```
 
+## The reports
+
+"Reports" in the menu opens `public/reports/`: the final report of the project
+(problem and method, final test, tuning, one day). The files are copies made by
+`python -m experiments.final_report` in the project folder; do not edit them here.
+
 ## Change the package
 
 1. Put the new folder into `public/packages/<id>/`.
@@ -35,13 +41,13 @@ while a package has `"sample": true`.
 From the project folder (Python, needs `cache/budapest_osm.json`, about 4 min):
 
 ```powershell
-python -m experiments.build_live_package --id pso-5days     # --seed, --days
+python -m experiments.build_live_package     # Tuned PSO -> pso-5days-tuned; --id, --seed, --days, --basic
 ```
 
 It solves every day with the discrete swarm, draws the routes along the OSM
-streets and writes `public/packages/<id>/`. The shown package `pso-5days` is
-seed 42, planned with Basic PSO (1,461.19 EUR on day 1, the `data/osm` day). The
-solver's default is now Tuned PSO, so `output/` shows another plan for that day.
+streets and writes `public/packages/<id>/`. The shown package `pso-5days-tuned`
+is seed 42, planned with Tuned PSO; its day 1 is the plan in `output/` (1,457.01
+EUR). `pso-5days` is the same five days planned with Basic PSO (`?package=pso-5days`).
 
 ## The data contract (schema 1)
 

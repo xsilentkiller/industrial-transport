@@ -108,6 +108,18 @@ class TestFinalReport(unittest.TestCase):
         trips = [float(x) for x in re.findall(r'<tr><td class="l">T\d+</td><td class="l">[^<]+</td><td>\d+</td><td>[\d.]+</td><td>([\d.]+)</td>', text)]
         self.assertAlmostEqual(sum(trips), litres, delta=0.1)
 
+    def test_pages_for_the_simulator(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            site = fr.publish(self.out, Path(tmp) / "reports")
+            for p in site.glob("*.html"):
+                text = p.read_text(encoding="utf-8")
+                if p.name != "route_map.html":
+                    self.assertEqual(text.count('href="../index.html">Simulator</a>'), 1, p.name)
+                for href in re.findall(r'href="([^"#]+)"', text) if p.name in self.pages else []:
+                    if not href.startswith(("https://", "data:", "../")):
+                        self.assertTrue((site / href).exists(), f"{p.name}: {href}")
+        self.assertNotIn("../index.html", self.pages["index.html"])      # only in the copy for the simulator
+
     def test_removed_parts(self) -> None:
         for name, text in self.pages.items():
             self.assertNotIn("python -m experiments.final_report", text, name)

@@ -655,7 +655,7 @@ output/trip_price_result/        price per trip experiment
 
 ## Verification and test results
 
-`python run_tests.py` runs all 230 tests (22 files) in about 60 s. All pass.
+`python run_tests.py` runs all 231 tests (22 files) in about 60 s. All pass.
 
 Hand-checked cases include:
 

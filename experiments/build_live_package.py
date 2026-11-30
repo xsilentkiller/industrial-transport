@@ -1,6 +1,7 @@
 """Build a package of delivery days for live-simulator/.
 
-    python -m experiments.build_live_package --id pso-5days
+    python -m experiments.build_live_package                           # Tuned PSO -> pso-5days-tuned
+    python -m experiments.build_live_package --id pso-5days --basic    # Basic PSO, the first package
 
 Every day has 250 orders: yesterday's missed orders (attempt + 1) plus new
 ones at addresses that were never used before (``data/osm_pool``).  Day 1 is
@@ -219,7 +220,7 @@ def day_json(data, sol: dict, geometry: dict, entries: list[dict], day: int, his
 
 
 def solve_day(job) -> dict:
-    day, entries, seed, evaluations, osm = job
+    day, entries, seed, evaluations, osm, basic = job
     from experiments.road_geometry import solution_geometry
     from src.data_loader import load_problem
     from src.decoder import check_solution
@@ -228,8 +229,8 @@ def solve_day(job) -> dict:
     t0 = perf_counter()
     folder = DAY_ONE if day == 1 else write_dataset(WORK / f"day{day}", entries)
     data = load_problem(folder)
-    res = DiscretePSO(data, DiscretePSOConfig(seed=seed, max_evaluations=evaluations,
-                                              swarm_size=40, relink="segment")).run()   # Basic PSO, as in the published package
+    setting = {"swarm_size": 40, "relink": "segment"} if basic else {}       # Basic PSO, else the defaults (Tuned PSO)
+    res = DiscretePSO(data, DiscretePSOConfig(seed=seed, max_evaluations=evaluations, **setting)).run()
     best = res.best_feasible_solution
     if best is None:
         raise RuntimeError(f"day {day}: no plan keeps all hard rules")
@@ -249,7 +250,8 @@ def solve_day(job) -> dict:
 
 def main(argv=None) -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    ap.add_argument("--id", default="pso-5days")
+    ap.add_argument("--id", default="pso-5days-tuned")
+    ap.add_argument("--basic", action="store_true", help="plan with Basic PSO instead of Tuned PSO")
     ap.add_argument("--days", type=int, default=5)
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--evaluations", type=int, default=20_000)
@@ -264,7 +266,7 @@ def main(argv=None) -> None:
         print(f"day {i}: {n(lambda e: e['attempt'] == 1)} new, {n(lambda e: e['attempt'] == 2)} 2nd, {n(lambda e: e['attempt'] == 3)} 3rd, "
               f"{n(lambda e: e['result'] == 'not_home')} not home, {n(lambda e: e['result'] == 'refused')} refused")
     with ProcessPoolExecutor(max_workers=a.workers) as ex:
-        done = list(ex.map(solve_day, [(i, d, a.seed, a.evaluations, a.osm) for i, d in enumerate(days, start=1)]))
+        done = list(ex.map(solve_day, [(i, d, a.seed, a.evaluations, a.osm, a.basic) for i, d in enumerate(days, start=1)]))
     for r in done:
         print(r["info"])
 
@@ -276,7 +278,7 @@ def main(argv=None) -> None:
     for r in done:
         (out / f"day{r['json']['day']}.json").write_text(json.dumps(r["json"], ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     manifest = {
-        "schema": 1, "id": a.id, "title": f"{a.days} days, discrete PSO, seed {a.seed}", "sample": False, "built": date.today().isoformat(),
+        "schema": 1, "id": a.id, "title": f"{a.days} days, {'Basic' if a.basic else 'Tuned'} PSO, seed {a.seed}", "sample": False, "built": date.today().isoformat(),
         "city": "Budapest", "depot": {"lat": DEPOT["lat"], "lon": DEPOT["lon"]},
         "dayStart": minutes(data.params.day_start), "dayEnd": minutes(data.params.hard_day_end), "maxAttempts": MAX_ATTEMPTS,
         "assumptions": f"Simulation: the addresses are real, the orders are invented. Chances of nobody home ({P_FIRST:.0%} the first time, "

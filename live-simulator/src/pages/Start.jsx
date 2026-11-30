@@ -55,7 +55,7 @@ export default function Start({ model }) {
       </div>
 
       <div className="go">
-        <a className="yellow big" href="#/play/1"><PlayIcon />Start day 1</a>
+        <div className="starts"><a className="yellow big" href="#/play/1"><PlayIcon />Start day 1</a><a className="outline" href="./reports/index.html">Read the reports</a></div>
         <p className="notice">* For illustration only. All {WORDS[days.length] ?? days.length} days are computed in advance by our particle swarm optimizer (PSO), so every day starts without waiting.</p>
       </div>
     </div>
