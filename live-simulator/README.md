@@ -40,7 +40,8 @@ python -m experiments.build_live_package --id pso-5days     # --seed, --days
 
 It solves every day with the discrete swarm, draws the routes along the OSM
 streets and writes `public/packages/<id>/`. The shown package `pso-5days` is
-seed 42; its day 1 is the project's `data/osm` result (1,461.19 EUR).
+seed 42, planned with Basic PSO (1,461.19 EUR on day 1, the `data/osm` day). The
+solver's default is now Tuned PSO, so `output/` shows another plan for that day.
 
 ## The data contract (schema 1)
 

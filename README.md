@@ -711,45 +711,45 @@ the trip-level polish runs after the last PSO iteration.
 Dataset: 250 customers, 5 vehicles, total demand **5,265.18 kg / 123.98 m³**,
 total loading + unloading service time **2,525.6 min (42.1 h)**.
 
-The run below was made with Basic PSO, the default before 29 November 2026
-(`relink="segment"`, 40 particles). With today's defaults (Tuned PSO)
-`python main.py` reaches 1,457.01 EUR on `data/osm` with the same seed, feasible.
+The run below was made on 30 November 2026 with the defaults (Tuned PSO).
+Basic PSO, the default before, reached 1,461.19 EUR with the same seed.
 
-Configuration of the run: discrete swarm, 40 particles, 20,000
-evaluations, inertia 0.2, `c1 = c2 = 2`, one mutation move, final local-search
-budget 150, no early stop and no time limit, seed 42. The settings were chosen
-on `instances_osm/road_tuning` (4 days), which is not part of the comparison
-below.
+Configuration of the run: discrete swarm, whole-trip relinking
+(`relink="trips"`), 80 particles, 20,000 evaluations, inertia 0.2,
+`c1 = c2 = 2`, one mutation move, final local-search budget 150, no early stop
+and no time limit, seed 42. The settings were chosen on the tuning days (see
+"Tuning on 100 days"); `data/osm` is not one of them.
 
 Result on **`data/osm`** (our OSM road data, the default; the run in `output/`):
 
 | Metric | Value |
 |---|---:|
-| True cost | **1,461.19 EUR** |
+| True cost | **1,457.01 EUR** |
 | Penalty | 0.00 EUR (feasible, `check_solution`: no errors) |
-| Trips | 16 (10-30 customers each) |
-| Distance | 801.9 km |
-| Working time | 66.41 h |
-| Overtime | 26.41 h, all unavoidable (avoidable 0.00 h) |
-| Overtime premium | 356.84 EUR |
-| Improvement over the best start plan | 77.78 EUR: 75.27 in the swarm loop, 2.52 in the final polish |
-| Runtime | about 72 s, 20,000 evaluations in the loop |
+| Trips | 16 (10-34 customers each) |
+| Distance | 813.9 km |
+| Working time | 66.93 h |
+| Overtime | 26.93 h, all unavoidable (avoidable 0.00 h) |
+| Overtime premium | 354.79 EUR |
+| Improvement over the best start plan | 65.42 EUR, all in the swarm loop (final polish 0.00) |
+| Runtime | about 108 s, 20,000 evaluations in the loop |
 
 | Vehicle | Type | Trips | Day | Overtime | Cost |
 |---|---|---:|---|---:|---:|
-| 1 | Caddy | 2 | 08:00-17:01 | 1.01 h | 138.18 EUR |
-| 2 | Caddy | 3 | 08:00-19:44 | 3.73 h | 215.02 EUR |
-| 3 | Sprinter | 4 | 08:00-23:36 | 7.60 h | 354.53 EUR |
-| 4 | Sprinter | 4 | 08:00-23:57 | 7.96 h | 365.32 EUR |
-| 5 | MAN TGL | 3 | 08:00-22:06 | 6.11 h | 388.14 EUR |
+| 1 | Caddy | 2 | 08:00-18:00 | 2.01 h | 166.39 EUR |
+| 2 | Caddy | 3 | 08:00-21:11 | 5.19 h | 248.15 EUR |
+| 3 | Sprinter | 5 | 08:00-23:49 | 7.82 h | 358.32 EUR |
+| 4 | Sprinter | 4 | 08:00-23:56 | 7.93 h | 367.38 EUR |
+| 5 | MAN TGL | 2 | 08:00-19:59 | 3.98 h | 316.76 EUR |
 
 Every vehicle is back before 24:00. The street map draws all 266 legs exactly
 on the cost matrix. One seed is one sample: on this dataset the memetic method
 reaches 1,429.38 EUR with seed 42, but over seeds 1-5 its mean is 1,441.7 EUR
-(1,423-1,487) and the swarm's is 1,437.2 EUR (1,417-1,445).
+(1,423-1,487) and that of Basic PSO is 1,437.2 EUR (1,417-1,445). The 100-day
+test below is the fair comparison of Basic and Tuned PSO.
 
 Same configuration on **`data/base`** (straight line × 1.3, 08:00-23:00 day):
-**1,165.33 EUR**, 15 trips, 732.3 km, 17.36 h overtime (all unavoidable),
+**1,161.68 EUR**, 15 trips, 720.3 km, 17.13 h overtime (all unavoidable),
 feasible.
 
 ---
@@ -855,6 +855,6 @@ Rules written before the results:
 - The fleet is fixed and every vehicle may perform multiple depot-return
   trips.
 - The minimum-customer rule is soft by design; the reported benchmark solution
-  has 10–30 customers on every trip.
+  has 10–34 customers on every trip.
 - Results are deterministic for a fixed seed on the same NumPy/BLAS setup, but
   small platform-dependent floating-point differences can change tie-breaks.
