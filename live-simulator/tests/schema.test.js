@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { checkPackage } from '../src/lib/schema.js';
+import { checkManifest, checkPackage } from '../src/lib/schema.js';
 import { tinyPackage } from './fixture.js';
 
 const errors = (change) => {
@@ -34,4 +34,17 @@ describe('checkPackage', () => {
   it('refuses a second attempt that was never missed', () =>
     expect(errors((p) => { p.days[1].orders[0].attempt = 2; })).toMatch(/order 5/));
   it('refuses a new order at an old place', () => expect(errors((p) => { p.days[1].orders[0].place = 'p1'; })).toMatch(/place/));
+});
+
+describe('litresPerKm', () => {
+  it('may be missing, but not for some vans only, and must be above 0', () => {
+    const { manifest } = tinyPackage();
+    expect(checkManifest(manifest)).toEqual([]);
+    manifest.vans[0].litresPerKm = 0.05;
+    expect(checkManifest(manifest).join()).toContain('all vans or for none');
+    manifest.vans[1].litresPerKm = 0;
+    expect(checkManifest(manifest).join()).toContain('must be above 0');
+    manifest.vans[1].litresPerKm = 0.2;
+    expect(checkManifest(manifest)).toEqual([]);
+  });
 });

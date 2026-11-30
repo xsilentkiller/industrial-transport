@@ -1,5 +1,5 @@
 import { fiveDayTotals, ordinal } from '../lib/model.js';
-import { eur, hours, int, km } from '../lib/format.js';
+import { eur, hours, int, km, litres } from '../lib/format.js';
 import { Icon, StatusBar } from '../components/Icons.jsx';
 
 const WORDS = { 1: 'One', 2: 'Two', 3: 'Three', 4: 'Four', 5: 'Five', 6: 'Six', 7: 'Seven' };
@@ -22,6 +22,7 @@ export default function Result({ model, onAgain }) {
           <ul className="endings">
             <li><span>Total trips</span><b>{int(t.trips)}</b></li>
             <li><span>Total distance</span><b>{km(t.km)}</b></li>
+            {t.litres !== null && <li><span>Fuel used</span><b>{litres(t.litres)}</b></li>}
             <li><span>Overtime</span><b>{hours(t.overtimeMin)}</b></li>
             <li><span>Stops driven</span><b>{int(t.stops)}</b></li>
           </ul>
@@ -45,7 +46,7 @@ export default function Result({ model, onAgain }) {
           return (
             <article key={d.day} className="day">
               <h3>Day {d.day}</h3>
-              <div><strong>{eur(d.cost.total)}</strong><small>{int(d.tripCount)} trips, {km(d.km)}, {hours(d.overtimeMin)} overtime</small></div>
+              <div><strong>{eur(d.cost.total)}</strong><small>{int(d.tripCount)} trips, {km(d.km)}, {d.litres !== null && `${litres(d.litres)} fuel, `}{hours(d.overtimeMin)} overtime</small></div>
               <div><b>{int(d.attempts[1] ?? 0)} new</b><small>{again.length ? again.join(', ') : 'No returns on this day'}</small></div>
               <div className="dayend"><StatusBar counts={d.counts} /><span>{int(d.counts.delivered)} delivered, {int(d.counts.not_home)} not home, {int(d.counts.cancelled)} cancelled</span></div>
               <a className="outline" href={`#/day/${d.day}`}>Open day {d.day}</a>

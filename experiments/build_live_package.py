@@ -281,7 +281,7 @@ def main(argv=None) -> None:
         "dayStart": minutes(data.params.day_start), "dayEnd": minutes(data.params.hard_day_end), "maxAttempts": MAX_ATTEMPTS,
         "assumptions": f"Simulation: the addresses are real, the orders are invented. Chances of nobody home ({P_FIRST:.0%} the first time, "
                        f"{P_AGAIN:.0%} after that) and of refusing ({P_REFUSED:.0%}) are assumptions.",
-        "vans": [{"id": v.vehicle_id, "model": MODELS.get(v.type_id, v.model), "maxKg": v.max_weight_kg, "maxM3": v.max_volume_m3} for v in data.vehicles],
+        "vans": [{"id": v.vehicle_id, "model": MODELS.get(v.type_id, v.model), "maxKg": v.max_weight_kg, "maxM3": v.max_volume_m3, "litresPerKm": v.fuel_l_per_km} for v in data.vehicles],
         "days": [{"day": i, "file": f"day{i}.json"} for i in range(1, a.days + 1)],
     }
     (out / "manifest.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")

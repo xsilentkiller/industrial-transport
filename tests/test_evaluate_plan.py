@@ -72,6 +72,32 @@ class TestEvaluator(unittest.TestCase):
         self.assertFalse(r["feasible"])
 
 
+class TestLockedFiles(unittest.TestCase):
+    """A commit or a virus scanner may lock a result file for a moment."""
+
+    def test_waits_until_the_file_is_free(self):
+        from experiments.compare_methods import retry
+        calls = []
+
+        def write():
+            calls.append(1)
+            if len(calls) < 3:
+                raise PermissionError("locked")
+            return "ok"
+
+        self.assertEqual(retry(write, wait=0), "ok")
+        self.assertEqual(len(calls), 3)
+
+    def test_gives_up_in_the_end(self):
+        from experiments.compare_methods import retry
+
+        def write():
+            raise PermissionError("locked")
+
+        with self.assertRaises(PermissionError):
+            retry(write, tries=3, wait=0)
+
+
 class TestPlanFiles(unittest.TestCase):
     def write(self, **reported):
         tmp = tempfile.TemporaryDirectory()

@@ -1,10 +1,10 @@
 ﻿section,key,value
-Real cost,Fuel,120.34 EUR
-Real cost,Maintenance,99.17 EUR
-Real cost,Wages (base rate),884.84 EUR
-Real cost,Overtime premium,356.84 EUR
+Real cost,Fuel,120.14 EUR
+Real cost,Maintenance,99.30 EUR
+Real cost,Wages (base rate),882.79 EUR
+Real cost,Overtime premium,354.79 EUR
 Real cost,Night premium,0.00 EUR
-Real cost,Total real cost,"1,461.19 EUR"
+Real cost,Total real cost,"1,457.01 EUR"
 Penalty,Fewer than min customers per trip (soft),0.00
 Penalty,More than max customers per trip (soft),0.00
 Penalty,10 % volume reserve used (90-100 % full) (soft),0.00
@@ -12,31 +12,31 @@ Penalty,Last delivery after the deadline (hard),0.00
 Penalty,Back at the depot after day end (hard),0.00
 Penalty,Minutes over the shift (weight 0 by default) (hard),0.00
 Penalty,Total penalty,"0.00 (soft 0.00, hard 0.00)"
-Search,Objective (real cost + penalty),"1,461.19"
+Search,Objective (real cost + penalty),"1,457.01"
 Solution,Feasible,yes
 Solution,Trips,16
-Solution,Distance,801.9 km
-Solution,Working time,66.41 h
-Solution,Overtime,26.41 h
-Solution,Vehicle-day overtime cost,356.84 EUR
+Solution,Distance,813.9 km
+Solution,Working time,66.93 h
+Solution,Overtime,26.93 h
+Solution,Vehicle-day overtime cost,354.79 EUR
 Solution,Total weight,"5,265.2 kg"
 Solution,Total volume,123.98 m3
-Solution,Method,split-soft
+Solution,Method,trip-2opt
 Daily window,Rule,"start 08:00, overtime 2x after 8 h, last delivery by None, back by 24:00"
-Daily window,Longest vehicle-day,15.96 h
-Daily window,Unavoidable overtime,26.41 h
+Daily window,Longest vehicle-day,15.93 h
+Daily window,Unavoidable overtime,26.93 h
 Daily window,Avoidable overtime,0.00 h
-Daily window,Vehicle 1,"08:00-17:01, last delivery 16:38"
-Daily window,Vehicle 2,"08:00-19:44, last delivery 19:24"
-Daily window,Vehicle 3,"08:00-23:36, last delivery 22:59"
-Daily window,Vehicle 4,"08:00-23:57, last delivery 23:31"
-Daily window,Vehicle 5,"08:00-22:06, last delivery 21:42"
-Search,Runtime,71.7 s
+Daily window,Vehicle 1,"08:00-18:00, last delivery 17:39"
+Daily window,Vehicle 2,"08:00-21:11, last delivery 20:45"
+Daily window,Vehicle 3,"08:00-23:49, last delivery 23:13"
+Daily window,Vehicle 4,"08:00-23:56, last delivery 23:32"
+Daily window,Vehicle 5,"08:00-19:59, last delivery 19:38"
+Search,Runtime,67.7 s
 Search,Decoder evaluations,"20,000"
-Search,Best feasible cost,"1,461.19 EUR"
+Search,Best feasible cost,"1,457.01 EUR"
 Search,Final check_solution,no errors
-Config,Swarm size,40
-Config,Iterations,499
+Config,Swarm size,80
+Config,Iterations,249
 Config,Seed,42
 Config,Local search,none inside the loop (2-opt inside each trip; final polish after it)
 Config,Final local search budget,150

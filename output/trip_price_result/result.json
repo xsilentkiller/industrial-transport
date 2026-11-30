@@ -1,0 +1,152 @@
+{
+ "control_identical": 8,
+ "control_runs": 8,
+ "choice": [
+  {
+   "setting": "price_5",
+   "runs": 40,
+   "mean": 1387.14812,
+   "tuned": 1408.3009025,
+   "diff": -21.15278250000001,
+   "low": -37.08863584612367,
+   "high": -5.2169291538763485,
+   "wins": 8,
+   "days": 8,
+   "p": 0.0078125
+  },
+  {
+   "setting": "price_10",
+   "runs": 40,
+   "mean": 1384.06459,
+   "tuned": 1408.3009025,
+   "diff": -24.236312500000025,
+   "low": -37.58063979242533,
+   "high": -10.891985207574717,
+   "wins": 7,
+   "days": 8,
+   "p": 0.015625
+  },
+  {
+   "setting": "price_20",
+   "runs": 40,
+   "mean": 1411.2332824999999,
+   "tuned": 1408.3009025,
+   "diff": 2.932379999999989,
+   "low": -19.63247641215584,
+   "high": 25.497236412155814,
+   "wins": 3,
+   "days": 8,
+   "p": 0.9453125
+  },
+  {
+   "setting": "truck_block",
+   "runs": 40,
+   "mean": 1406.05451,
+   "tuned": 1408.3009025,
+   "diff": -2.246392500000013,
+   "low": -7.061179361094632,
+   "high": 2.5683943610946054,
+   "wins": 5,
+   "days": 8,
+   "p": 0.3125
+  }
+ ],
+ "best": "price_10",
+ "confirmation": {
+  "setting": "price_10",
+  "runs": 60,
+  "mean": 1390.1051166666666,
+  "tuned": 1408.871485,
+  "diff": -18.766368333333318,
+  "low": -33.965499701371805,
+  "high": -3.567236965294832,
+  "wins": 9,
+  "days": 12,
+  "p": 0.0341796875,
+  "helps": true
+ },
+ "diagnosis": [
+  {
+   "instance": "day_8001",
+   "before": 1382.6535,
+   "after": 1203.8942,
+   "km_before": 807.3,
+   "km_after": 600.1,
+   "feasible_after": 1
+  },
+  {
+   "instance": "day_8002",
+   "before": 1413.5078,
+   "after": 1296.0149,
+   "km_before": 785.5,
+   "km_after": 652.5,
+   "feasible_after": 1
+  },
+  {
+   "instance": "day_8003",
+   "before": 1405.3757,
+   "after": 1288.1833,
+   "km_before": 797.9,
+   "km_after": 654.4,
+   "feasible_after": 1
+  },
+  {
+   "instance": "day_8004",
+   "before": 1431.1161,
+   "after": 1322.8499,
+   "km_before": 771.1,
+   "km_after": 652.0,
+   "feasible_after": 1
+  },
+  {
+   "instance": "day_8005",
+   "before": 1359.6765,
+   "after": 1262.7002,
+   "km_before": 773.1,
+   "km_after": 621.4,
+   "feasible_after": 1
+  },
+  {
+   "instance": "day_8006",
+   "before": 1407.4689,
+   "after": 1254.3055,
+   "km_before": 793.3,
+   "km_after": 620.2,
+   "feasible_after": 1
+  },
+  {
+   "instance": "day_8007",
+   "before": 1438.0836,
+   "after": 1274.6861,
+   "km_before": 828.0,
+   "km_after": 636.2,
+   "feasible_after": 1
+  },
+  {
+   "instance": "day_8008",
+   "before": 1415.1012,
+   "after": 1268.9366,
+   "km_before": 786.3,
+   "km_after": 637.4,
+   "feasible_after": 1
+  }
+ ],
+ "sources": [
+  [
+   "Tuned PSO",
+   60,
+   1492.6630516666667,
+   1408.871485,
+   83.79156666666677,
+   80.24523333333333
+  ],
+  [
+   "price_10",
+   60,
+   1469.4038333333333,
+   1390.1051166666666,
+   79.29871666666668,
+   77.95666666666666
+  ]
+ ]
+}

@@ -95,8 +95,28 @@ describe('filterOrders', () => {
 describe('fiveDayTotals', () => {
   it('follows every order to its end', () => {
     expect(fiveDayTotals(model())).toEqual({
-      cost: 200, km: 40, trips: 4, stops: 8, overtimeMin: 60,
+      cost: 200, km: 40, litres: null, trips: 4, stops: 8, overtimeMin: 60,
       delivered: 5, late: 0, refused: 1, missed: 0, pending: 1, orders: 7,
     });
+  });
+});
+
+describe('litres', () => {
+  it('follow from the distance and the van', () => {
+    const { manifest, days } = tinyPackage();
+    manifest.vans[0].litresPerKm = 0.05;
+    manifest.vans[1].litresPerKm = 0.2;
+    const model = buildModel(manifest, days);
+    expect(model.days[0].vans.map((v) => v.litres)).toEqual([0.5, 2]);
+    expect(model.days[0].vans[1].trips[0].litres).toBe(2);
+    expect(model.days[0].litres).toBeCloseTo(2.5);
+    expect(fiveDayTotals(model).litres).toBeCloseTo(5);
+  });
+  it('are unknown when the package does not give them', () => {
+    const { manifest, days } = tinyPackage();
+    const model = buildModel(manifest, days);
+    expect(model.days[0].litres).toBeNull();
+    expect(model.days[0].vans[0].trips[0].litres).toBeNull();
+    expect(fiveDayTotals(model).litres).toBeNull();
   });
 });

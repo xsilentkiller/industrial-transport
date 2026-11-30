@@ -1,0 +1,364 @@
+168 runs to do
+[1/168] control day_8004 seed 1: 1431.1161  144.8 s
+[2/168] control day_8002 seed 1: 1413.5078  147.5 s
+[3/168] control day_8006 seed 1: 1407.4689  148.5 s
+[4/168] control day_8003 seed 1: 1405.3757  152.0 s
+[5/168] control day_8007 seed 1: 1438.0836  163.3 s
+[6/168] control day_8001 seed 1: 1382.6535  166.0 s
+[7/168] control day_8005 seed 1: 1359.6765  171.2 s
+[8/168] price_5 day_8001 seed 1: 1383.1689  134.0 s
+[9/168] control day_8008 seed 1: 1415.1012  146.4 s
+[10/168] price_5 day_8001 seed 2: 1379.6518  147.0 s
+[11/168] price_5 day_8001 seed 3: 1401.6987  149.6 s
+[12/168] price_5 day_8002 seed 1: 1388.1797  132.4 s
+[13/168] price_5 day_8001 seed 4: 1382.8122  149.6 s
+[14/168] price_5 day_8001 seed 5: 1378.1058  159.1 s
+[15/168] price_5 day_8002 seed 3: 1381.8243  131.2 s
+[16/168] price_5 day_8002 seed 2: 1390.2192  149.0 s
+[17/168] price_5 day_8002 seed 4: 1371.0182  145.7 s
+[18/168] price_5 day_8003 seed 2: 1403.818  142.4 s
+[19/168] price_5 day_8002 seed 5: 1368.1341  153.7 s
+[20/168] price_5 day_8003 seed 1: 1381.2299  153.6 s
+[21/168] price_5 day_8003 seed 3: 1407.5488  137.4 s
+[22/168] price_5 day_8003 seed 4: 1397.7911  138.3 s
+[23/168] price_5 day_8003 seed 5: 1412.8945  135.8 s
+[24/168] price_5 day_8004 seed 2: 1403.6141  121.9 s
+[25/168] price_5 day_8004 seed 1: 1392.4481  149.4 s
+[26/168] price_5 day_8004 seed 3: 1393.0485  136.1 s
+[27/168] price_5 day_8004 seed 4: 1360.8494  148.8 s
+[28/168] price_5 day_8004 seed 5: 1381.3057  144.8 s
+[29/168] price_5 day_8005 seed 1: 1359.0617  146.2 s
+[30/168] price_5 day_8005 seed 2: 1353.8871  152.3 s
+[31/168] price_5 day_8005 seed 4: 1366.4577  137.4 s
+[32/168] price_5 day_8005 seed 3: 1359.7617  157.9 s
+[33/168] price_5 day_8006 seed 2: 1451.2106  135.3 s
+[34/168] price_5 day_8005 seed 5: 1359.4624  161.8 s
+[35/168] price_5 day_8006 seed 1: 1416.876  155.2 s
+[36/168] price_5 day_8006 seed 4: 1448.4324  140.3 s
+[37/168] price_5 day_8006 seed 3: 1411.4863  156.8 s
+[38/168] price_5 day_8006 seed 5: 1434.5689  156.7 s
+[39/168] price_5 day_8007 seed 2: 1390.6963  143.2 s
+[40/168] price_5 day_8007 seed 4: 1382.3264  128.5 s
+[41/168] price_5 day_8007 seed 3: 1389.1703  142.4 s
+[42/168] price_5 day_8007 seed 1: 1377.1651  166.4 s
+[43/168] price_5 day_8008 seed 1: 1373.4231  127.5 s
+[44/168] price_5 day_8008 seed 2: 1379.3183  127.7 s
+[45/168] price_5 day_8008 seed 4: 1378.7135  127.4 s
+[46/168] price_5 day_8008 seed 5: 1357.4524  121.6 s
+[47/168] price_5 day_8007 seed 5: 1367.7162  161.0 s
+[48/168] price_5 day_8008 seed 3: 1369.3774  149.7 s
+[49/168] price_10 day_8001 seed 1: 1381.7557  157.6 s
+[50/168] price_10 day_8001 seed 2: 1366.2808  139.1 s
+[51/168] price_10 day_8001 seed 3: 1344.4848  128.4 s
+[52/168] price_10 day_8001 seed 4: 1337.6088  134.1 s
+[53/168] price_10 day_8002 seed 1: 1370.0337  139.0 s
+[54/168] price_10 day_8001 seed 5: 1401.4219  157.5 s
+[55/168] price_10 day_8002 seed 2: 1336.4558  147.7 s
+[56/168] price_10 day_8002 seed 3: 1406.3854  151.3 s
+[57/168] price_10 day_8002 seed 4: 1359.756  151.9 s
+[58/168] price_10 day_8002 seed 5: 1353.7818  148.0 s
+[59/168] price_10 day_8003 seed 1: 1395.9744  154.8 s
+[60/168] price_10 day_8003 seed 2: 1404.9658  153.1 s
+[61/168] price_10 day_8003 seed 4: 1400.5827  154.2 s
+[62/168] price_10 day_8003 seed 3: 1384.2812  165.2 s
+[63/168] price_10 day_8003 seed 5: 1393.5039  151.6 s
+[64/168] price_10 day_8004 seed 1: 1395.3073  142.8 s
+[65/168] price_10 day_8004 seed 2: 1378.5602  159.4 s
+[66/168] price_10 day_8004 seed 3: 1395.9038  154.3 s
+[67/168] price_10 day_8004 seed 4: 1392.7628  150.9 s
+[68/168] price_10 day_8004 seed 5: 1404.1216  151.4 s
+[69/168] price_10 day_8005 seed 1: 1381.1279  149.1 s
+[70/168] price_10 day_8005 seed 2: 1373.2097  152.3 s
+[71/168] price_10 day_8005 seed 3: 1363.6679  152.7 s
+[72/168] price_10 day_8005 seed 4: 1363.1887  132.4 s
+[73/168] price_10 day_8006 seed 1: 1380.6088  133.7 s
+[74/168] price_10 day_8005 seed 5: 1349.8927  144.6 s
+[75/168] price_10 day_8006 seed 3: 1419.4361  140.4 s
+[76/168] price_10 day_8006 seed 2: 1446.5039  160.1 s
+[77/168] price_10 day_8006 seed 4: 1423.6197  167.6 s
+[78/168] price_10 day_8007 seed 3: 1380.8048  129.4 s
+[79/168] price_10 day_8006 seed 5: 1412.9374  164.3 s
+[80/168] price_10 day_8007 seed 1: 1405.5927  161.7 s
+[81/168] price_10 day_8007 seed 2: 1392.9855  160.1 s
+[82/168] price_10 day_8007 seed 4: 1394.2707  147.9 s
+[83/168] price_10 day_8007 seed 5: 1383.566  155.8 s
+[84/168] price_10 day_8008 seed 1: 1379.9064  139.4 s
+[85/168] price_10 day_8008 seed 3: 1365.3239  135.5 s
+[86/168] price_10 day_8008 seed 2: 1375.9972  150.3 s
+[87/168] price_10 day_8008 seed 4: 1387.0199  150.2 s
+[88/168] price_10 day_8008 seed 5: 1378.9953  151.6 s
+[89/168] price_20 day_8001 seed 1: 1340.6956  150.1 s
+[90/168] price_20 day_8001 seed 2: 1368.2549  143.9 s
+[91/168] price_20 day_8001 seed 3: 1342.3755  149.5 s
+[92/168] price_20 day_8001 seed 4: 1373.5893  144.6 s
+[93/168] price_20 day_8001 seed 5: 1362.0569  148.3 s
+[94/168] price_20 day_8002 seed 1: 1423.0891  146.7 s
+[95/168] price_20 day_8002 seed 2: 1451.0477  152.0 s
+[96/168] price_20 day_8002 seed 3: 1389.5474  151.1 s
+[97/168] price_20 day_8002 seed 4: 1411.3222  149.4 s
+[98/168] price_20 day_8002 seed 5: 1396.9022  148.8 s
+[99/168] price_20 day_8003 seed 1: 1397.9946  151.5 s
+[100/168] price_20 day_8003 seed 2: 1413.75  152.8 s
+[101/168] price_20 day_8003 seed 3: 1406.3245  150.2 s
+[102/168] price_20 day_8003 seed 4: 1452.4973  156.3 s
+[103/168] price_20 day_8003 seed 5: 1411.8127  147.7 s
+[104/168] price_20 day_8004 seed 1: 1479.6999  158.1 s
+[105/168] price_20 day_8004 seed 2: 1447.7974  152.6 s
+[106/168] price_20 day_8004 seed 3: 1473.9884  149.9 s
+[107/168] price_20 day_8004 seed 4: 1469.8145  149.7 s
+[108/168] price_20 day_8004 seed 5: 1508.9831  151.5 s
+[109/168] price_20 day_8005 seed 2: 1379.5461  118.7 s
+[110/168] price_20 day_8005 seed 1: 1384.824  130.0 s
+[111/168] price_20 day_8005 seed 3: 1361.18  137.6 s
+[112/168] price_20 day_8005 seed 4: 1378.6124  142.0 s
+[113/168] price_20 day_8005 seed 5: 1381.1638  117.2 s
+[114/168] price_20 day_8006 seed 1: 1414.1624  143.5 s
+[115/168] price_20 day_8006 seed 2: 1412.7785  140.7 s
+[116/168] price_20 day_8006 seed 3: 1400.2792  143.7 s
+[117/168] price_20 day_8006 seed 4: 1427.1363  148.5 s
+[118/168] price_20 day_8006 seed 5: 1431.6419  151.0 s
+[119/168] price_20 day_8007 seed 1: 1419.9921  151.0 s
+[120/168] price_20 day_8007 seed 2: 1468.259  159.5 s
+[121/168] price_20 day_8007 seed 3: 1455.6791  149.4 s
+[122/168] price_20 day_8007 seed 4: 1417.0875  147.4 s
+[123/168] price_20 day_8007 seed 5: 1400.5184  150.5 s
+[124/168] price_20 day_8008 seed 1: 1382.3868  147.2 s
+[125/168] price_20 day_8008 seed 2: 1452.5451  147.8 s
+[126/168] price_20 day_8008 seed 3: 1384.4256  147.4 s
+[127/168] price_20 day_8008 seed 4: 1371.6048  148.6 s
+[128/168] price_20 day_8008 seed 5: 1403.9651  146.8 s
+[129/168] truck_block day_8001 seed 1: 1373.4011  270.3 s
+[130/168] truck_block day_8001 seed 2: 1398.1716  273.4 s
+[131/168] truck_block day_8001 seed 3: 1363.3462  284.4 s
+[132/168] truck_block day_8001 seed 4: 1394.7381  277.9 s
+[133/168] truck_block day_8001 seed 5: 1389.9241  300.7 s
+[134/168] truck_block day_8002 seed 1: 1395.0446  268.7 s
+[135/168] truck_block day_8002 seed 2: 1422.6333  275.3 s
+[136/168] truck_block day_8002 seed 3: 1408.5852  264.4 s
+[137/168] truck_block day_8002 seed 4: 1377.668  270.7 s
+[138/168] truck_block day_8002 seed 5: 1396.378  279.6 s
+[139/168] truck_block day_8003 seed 1: 1388.8835  277.1 s
+[140/168] truck_block day_8003 seed 2: 1416.3804  297.1 s
+[141/168] truck_block day_8003 seed 3: 1403.5138  300.1 s
+[142/168] truck_block day_8003 seed 4: 1406.7195  303.5 s
+[143/168] truck_block day_8003 seed 5: 1398.3122  275.1 s
+[144/168] truck_block day_8004 seed 1: 1435.817  265.2 s
+[145/168] truck_block day_8004 seed 2: 1410.9862  267.7 s
+[146/168] truck_block day_8004 seed 3: 1435.3168  273.4 s
+[147/168] truck_block day_8004 seed 4: 1434.2192  269.3 s
+[148/168] truck_block day_8004 seed 5: 1433.2145  288.8 s
+[149/168] truck_block day_8005 seed 1: 1364.2426  283.9 s
+[150/168] truck_block day_8005 seed 2: 1369.2519  283.7 s
+[151/168] truck_block day_8005 seed 3: 1347.0554  296.5 s
+[152/168] truck_block day_8005 seed 4: 1366.7219  298.0 s
+[153/168] truck_block day_8005 seed 5: 1353.2529  276.3 s
+[154/168] truck_block day_8006 seed 1: 1416.1494  274.4 s
+[155/168] truck_block day_8006 seed 2: 1437.3883  280.6 s
+[156/168] truck_block day_8006 seed 3: 1439.3777  277.8 s
+[157/168] truck_block day_8006 seed 4: 1445.0545  288.4 s
+[158/168] truck_block day_8006 seed 5: 1441.5177  278.1 s
+[159/168] truck_block day_8007 seed 1: 1442.9411  299.5 s
+[160/168] truck_block day_8007 seed 2: 1404.8962  278.3 s
+[161/168] truck_block day_8007 seed 3: 1389.2461  271.2 s
+[162/168] truck_block day_8007 seed 4: 1386.2113  310.8 s
+[163/168] truck_block day_8007 seed 5: 1456.3047  310.2 s
+[164/168] truck_block day_8008 seed 1: 1425.8027  270.5 s
+[165/168] truck_block day_8008 seed 2: 1422.7387  279.5 s
+[166/168] truck_block day_8008 seed 4: 1385.0459  235.0 s
+[167/168] truck_block day_8008 seed 3: 1440.469  248.1 s
+[168/168] truck_block day_8008 seed 5: 1425.2591  217.5 s
+60 runs to do
+[1/60] price_10 day_8009 seed 1: 1380.8541  137.7 s
+[2/60] price_10 day_8010 seed 2: 1410.5381  141.9 s
+[3/60] price_10 day_8009 seed 5: 1378.2411  143.1 s
+[4/60] price_10 day_8009 seed 2: 1375.7947  145.1 s
+[5/60] price_10 day_8009 seed 3: 1363.4791  150.2 s
+[6/60] price_10 day_8009 seed 4: 1391.043  152.3 s
+[7/60] price_10 day_8010 seed 1: 1403.0986  156.5 s
+[8/60] price_10 day_8010 seed 3: 1417.6632  127.7 s
+[9/60] price_10 day_8010 seed 5: 1415.253  137.2 s
+[10/60] price_10 day_8011 seed 2: 1367.2362  135.1 s
+[11/60] price_10 day_8011 seed 4: 1358.8966  129.6 s
+[12/60] price_10 day_8011 seed 1: 1352.6009  148.9 s
+[13/60] price_10 day_8010 seed 4: 1414.4797  154.5 s
+[14/60] price_10 day_8011 seed 3: 1354.3473  152.8 s
+[15/60] price_10 day_8011 seed 5: 1358.2394  126.6 s
+[16/60] price_10 day_8012 seed 2: 1376.3  123.3 s
+[17/60] price_10 day_8012 seed 4: 1420.4899  136.6 s
+[18/60] price_10 day_8012 seed 3: 1380.9908  151.8 s
+[19/60] price_10 day_8012 seed 1: 1435.4522  163.8 s
+[20/60] price_10 day_8012 seed 5: 1409.3802  158.3 s
+[21/60] price_10 day_8013 seed 1: 1400.1427  157.0 s
+[22/60] price_10 day_8013 seed 2: 1396.0393  154.0 s
+[23/60] price_10 day_8013 seed 3: 1415.0942  162.6 s
+[24/60] price_10 day_8013 seed 5: 1406.5612  151.9 s
+[25/60] price_10 day_8013 seed 4: 1390.2584  159.3 s
+[26/60] price_10 day_8014 seed 1: 1424.501  155.9 s
+[27/60] price_10 day_8014 seed 2: 1424.3806  152.3 s
+[28/60] price_10 day_8014 seed 3: 1430.8916  153.4 s
+[29/60] price_10 day_8014 seed 4: 1406.6008  146.2 s
+[30/60] price_10 day_8015 seed 2: 1320.6158  125.1 s
+[31/60] price_10 day_8015 seed 3: 1333.1257  125.0 s
+[32/60] price_10 day_8014 seed 5: 1437.9489  158.6 s
+[33/60] price_10 day_8015 seed 4: 1327.0748  128.0 s
+[34/60] price_10 day_8015 seed 1: 1317.9361  149.6 s
+[35/60] price_10 day_8015 seed 5: 1304.9063  127.4 s
+[36/60] price_10 day_8016 seed 1: 1395.8305  149.8 s
+[37/60] price_10 day_8016 seed 3: 1397.1712  130.6 s
+[38/60] price_10 day_8016 seed 2: 1402.4239  152.1 s
+[39/60] price_10 day_8017 seed 1: 1417.8287  138.7 s
+[40/60] price_10 day_8016 seed 4: 1394.0089  149.6 s
+[41/60] price_10 day_8016 seed 5: 1384.7301  149.6 s
+[42/60] price_10 day_8017 seed 2: 1436.3841  161.8 s
+[43/60] price_10 day_8017 seed 3: 1426.3503  159.3 s
+[44/60] price_10 day_8017 seed 5: 1422.7025  134.5 s
+[45/60] price_10 day_8017 seed 4: 1427.3871  156.9 s
+[46/60] price_10 day_8018 seed 1: 1422.8904  159.6 s
+[47/60] price_10 day_8018 seed 2: 1431.3351  158.8 s
+[48/60] price_10 day_8018 seed 3: 1430.8286  158.0 s
+[49/60] price_10 day_8018 seed 4: 1415.2555  160.3 s
+[50/60] price_10 day_8019 seed 2: 1387.4032  143.1 s
+[51/60] price_10 day_8019 seed 1: 1374.3781  157.1 s
+[52/60] price_10 day_8018 seed 5: 1434.6584  164.8 s
+[53/60] price_10 day_8019 seed 4: 1388.3319  146.9 s
+[54/60] price_10 day_8019 seed 5: 1401.6768  153.8 s
+[55/60] price_10 day_8019 seed 3: 1366.2782  162.2 s
+[56/60] price_10 day_8020 seed 1: 1357.1616  153.1 s
+[57/60] price_10 day_8020 seed 2: 1361.7115  100.4 s
+[58/60] price_10 day_8020 seed 3: 1344.433  110.4 s
+[59/60] price_10 day_8020 seed 4: 1330.5534  106.7 s
+[60/60] price_10 day_8020 seed 5: 1354.1385  94.1 s
+{
+ "control_identical": 8,
+ "control_runs": 8,
+ "choice": [
+  {
+   "setting": "price_5",
+   "runs": 40,
+   "mean": 1387.14812,
+   "tuned": 1408.3009025,
+   "diff": -21.15278250000001,
+   "low": -37.08863584612367,
+   "high": -5.2169291538763485,
+   "wins": 8,
+   "days": 8,
+   "p": 0.0078125
+  },
+  {
+   "setting": "price_10",
+   "runs": 40,
+   "mean": 1384.06459,
+   "tuned": 1408.3009025,
+   "diff": -24.236312500000025,
+   "low": -37.58063979242533,
+   "high": -10.891985207574717,
+   "wins": 7,
+   "days": 8,
+   "p": 0.015625
+  },
+  {
+   "setting": "price_20",
+   "runs": 40,
+   "mean": 1411.2332824999999,
+   "tuned": 1408.3009025,
+   "diff": 2.932379999999989,
+   "low": -19.63247641215584,
+   "high": 25.497236412155814,
+   "wins": 3,
+   "days": 8,
+   "p": 0.9453125
+  },
+  {
+   "setting": "truck_block",
+   "runs": 40,
+   "mean": 1406.05451,
+   "tuned": 1408.3009025,
+   "diff": -2.246392500000013,
+   "low": -7.061179361094632,
+   "high": 2.5683943610946054,
+   "wins": 5,
+   "days": 8,
+   "p": 0.3125
+  }
+ ],
+ "best": "price_10",
+ "confirmation": {
+  "setting": "price_10",
+  "runs": 60,
+  "mean": 1390.1051166666666,
+  "tuned": 1408.871485,
+  "diff": -18.766368333333318,
+  "low": -33.965499701371805,
+  "high": -3.567236965294832,
+  "wins": 9,
+  "days": 12,
+  "p": 0.0341796875,
+  "helps": true
+ },
+ "diagnosis": [
+  {
+   "instance": "day_8001",
+   "before": 1382.6535,
+   "after": 1203.8942,
+   "km_before": 807.3,
+   "km_after": 600.1,
+   "feasible_after": 1
+  },
+  {
+   "instance": "day_8002",
+   "before": 1413.5078,
+   "after": 1296.0149,
+   "km_before": 785.5,
+   "km_after": 652.5,
+   "feasible_after": 1
+  },
+  {
+   "instance": "day_8003",
+   "before": 1405.3757,
+   "after": 1288.1833,
+   "km_before": 797.9,
+   "km_after": 654.4,
+   "feasible_after": 1
+  },
+  {
+   "instance": "day_8004",
+   "before": 1431.1161,
+   "after": 1322.8499,
+   "km_before": 771.1,
+   "km_after": 652.0,
+   "feasible_after": 1
+  },
+  {
+   "instance": "day_8005",
+   "before": 1359.6765,
+   "after": 1262.7002,
+   "km_before": 773.1,
+   "km_after": 621.4,
+   "feasible_after": 1
+  },
+  {
+   "instance": "day_8006",
+   "before": 1407.4689,
+   "after": 1254.3055,
+   "km_before": 793.3,
+   "km_after": 620.2,
+   "feasible_after": 1
+  },
+  {
+   "instance": "day_8007",
+   "before": 1438.0836,
+   "after": 1274.6861,
+   "km_before": 828.0,
+   "km_after": 636.2,
+   "feasible_after": 1
+  },
+  {
+   "instance": "day_8008",
+   "before": 1415.1012,
+   "after": 1268.9366,
+   "km_before": 786.3,
+   "km_after": 637.4,
+   "feasible_after": 1
+  }
+ ]
+}

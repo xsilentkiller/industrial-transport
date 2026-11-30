@@ -1,6 +1,7 @@
 export const eur = (x) => `${x.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`;
 export const eur0 = (x) => `${Math.round(x).toLocaleString('en-US')} €`;
 export const km = (x) => `${x.toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} km`;
+export const litres = (x) => (x === null ? '-' : `${x.toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} L`);
 export const hours = (min) => `${(min / 60).toFixed(1)} h`;
 export const int = (x) => x.toLocaleString('en-US');
 export const pct = (x) => `${Math.round(x * 100)}%`;

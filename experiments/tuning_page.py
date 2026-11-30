@@ -83,13 +83,13 @@ def share(rows: list[dict]) -> float:
     return part["credit_swarm"] / total if total else 0.0
 
 
-def read(folder: Path) -> list[dict]:
+def read(folder: Path, freeze: str = "0") -> list[dict]:
     p = folder / "runs.csv"
     if not p.exists():
         return []
     with open(p, encoding="utf-8") as f:
         return [{**r, "raw": r["method"], "method": alias(r["method"])} for r in csv.DictReader(f)
-                if r["freeze"] == "0" and alias(r["method"]) in VARIANTS]
+                if r["freeze"] == freeze and alias(r["method"]) in VARIANTS]
 
 
 def curves(folder: Path, rows: list[dict], used: set) -> dict:
@@ -177,6 +177,28 @@ def stage(comp: Path, info: dict) -> dict:
     return out
 
 
+def test_result(comp: Path, dec: dict) -> dict | None:
+    """Numbers of the final test, once the pipeline has closed it (decisions.json has "test")."""
+    tuned = (dec.get("decision") or {}).get("tuned")
+    if "test" not in dec or tuned is None or tuned == TODAY:
+        return None
+    on = [r for r in read(comp / "test100") if not r["error"]]
+    off = {(r["instance"], r["seed"]): num(r, "objective") for r in read(comp / "test100", "1") if not r["error"] and r["method"] == tuned}
+    cost = {m: {(r["instance"], r["seed"]): num(r, "objective") for r in on if r["method"] == m} for m in (TODAY, tuned)}
+    per: dict = {}
+    for k, x in cost[tuned].items():
+        per.setdefault(k[0], []).append(x - cost[TODAY][k])
+    d = [st.fmean(v) for v in per.values()]
+    half = float(student.ppf(0.975, len(d) - 1)) * st.stdev(d) / len(d) ** 0.5
+    heavy = {r["instance"] for r in on if num(r, "start_cost") > HEAVY * num(r, "objective")}
+    calm = [r for r in on if r["method"] == tuned and r["instance"] not in heavy]
+    gap = [x - cost[tuned][k] for k, x in off.items()]
+    return {"days": len(d), "runs": len(on), "tuned": st.fmean(cost[tuned].values()), "basic": st.fmean(cost[TODAY].values()), "diff": st.fmean(d),
+            "low": st.fmean(d) - half, "high": st.fmean(d) + half, "wins": sum(x < 0 for x in d), "share": tp.swarm_share(calm, tuned),
+            "off_runs": len(gap), "off_days": len({k[0] for k in off}), "off_diff": st.fmean(gap) if gap else None, "off_worse": sum(x > 0 for x in gap),
+            "judged": dec.get("judged")}
+
+
 def collect(comp: Path, tuning: Path) -> dict:
     stages = [stage(comp, s) for s in STAGES]
     p = tuning / "decisions.json"
@@ -198,7 +220,7 @@ def collect(comp: Path, tuning: Path) -> dict:
     shown = pso_names(dec)
     return {"generated": f"{datetime.now():%Y-%m-%d %H:%M}", "today": TODAY, "seeds": tp.SEEDS, "settings": {m: describe(m, shown) for m in names}, "modes": MODE_NAMES,
             "stages": stages, "decisions": dec, "curve_x": CURVE_X, "runs": runs, "n_days": len(days), "python": sys.version.split()[0],
-            "test_started": (comp / "test100" / "runs.csv").exists(),
+            "test_started": (comp / "test100" / "runs.csv").exists(), "test": test_result(comp, dec),
             "log": log.read_text(encoding="utf-8") if log.exists() else "", "rules": rules.read_text(encoding="utf-8") if rules.exists() else ""}
 
 

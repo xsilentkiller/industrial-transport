@@ -598,6 +598,14 @@ experiments/tune_pipeline.py        the 100-day tuning (--test: the final test)
 experiments/tuning_report.py        its report -> output/tuning_result/, output/testing_result/
 experiments/tuning_page.py          its web page (template: tuning_page.html)
 experiments/evaluate_plan.py        independent judge of saved plans, no solver code
+experiments/trip_price.py           price per trip in the Split step, on tuning days
+experiments/benchmark_report.py     its report -> output/trip_price_result/
+experiments/final_report.py         home page and the three reports in one design -> output/final_report/
+experiments/final_charts.py         its charts
+experiments/final_how.py            how it works, 2-opt example, OpenStreetMap map
+experiments/osm_basemap.py          real map picture from OpenStreetMap -> data/osm_map/
+experiments/final_method.py         architecture, work flow, flow chart, pseudocode
+experiments/final_problem.py        its page on constraints, data, formulas and research
 experiments/tune_b_summary.py       summary table of the tuning runs
 experiments/instrumented_pso.py     the memetic PSO with a budget and credited improvements
 experiments/build_live_package.py   delivery days for live-simulator/ (solve, route, export)
@@ -619,6 +627,8 @@ tests/test_pso_discrete.py       discrete swarm: moves, options, results
 tests/test_tune_pipeline.py      rules of the 100-day tuning
 tests/test_tuning_report.py      tuning report and web page
 tests/test_evaluate_plan.py      independent evaluator
+tests/test_final_report.py       final report: pages, links, graphs, conclusions
+tests/test_benchmark_report.py   report of the trip price runs
 tests/test_pso_cluster.py        cluster-centre PSO
 tests/test_compare_methods.py    comparison: runs, resume, recorded settings
 tests/test_instrumented_pso.py   budgeted memetic PSO
@@ -627,6 +637,7 @@ tests/test_tune.py               tuning of the memetic PSO
 data/base/                       straight-line instance + source data (places pool, furniture, generators)
 data/road_ga/                    same instance on the GA team's road matrices (shared reference)
 data/osm/                        same instance on our own OSM road matrices (main.py default)
+data/osm_map/                    OpenStreetMap picture of Budapest for the final report
 data/osm_pool/                   routed OSM pool: 1501 x 1501 km + minutes (depot + 1500 addresses)
 instances/                       benchmark manifests (instance folders rebuilt from seeds)
 instances_osm/                   4 road instances on data/osm
@@ -635,13 +646,16 @@ live-simulator/                  React page that plays the days (own README)
 comparison/                      results of the method comparisons (main_v2 = latest)
 output/                          latest run: best_solution.json, route_geometry.json, report/
 output/tuning_result/            100-day tuning: index.html (web page), report, charts, all runs
+output/testing_result/           final test on 100 unused days
+output/final_report/             start here: index.html, final test, tuning, one day
+output/trip_price_result/        price per trip experiment
 ```
 
 ---
 
 ## Verification and test results
 
-`python run_tests.py` runs all 209 tests (20 files) in about 60 s. All pass.
+`python run_tests.py` runs all 230 tests (22 files) in about 60 s. All pass.
 
 Hand-checked cases include:
 
@@ -706,45 +720,45 @@ the trip-level polish runs after the last PSO iteration.
 Dataset: 250 customers, 5 vehicles, total demand **5,265.18 kg / 123.98 m³**,
 total loading + unloading service time **2,525.6 min (42.1 h)**.
 
-The run below was made with Basic PSO, the default before 29 November 2026
-(`relink="segment"`, 40 particles). With today's defaults (Tuned PSO)
-`python main.py` reaches 1,457.01 EUR on `data/osm` with the same seed, feasible.
+The run below was made on 30 November 2026 with the defaults (Tuned PSO).
+Basic PSO, the default before, reached 1,461.19 EUR with the same seed.
 
-Configuration of the run: discrete swarm, 40 particles, 20,000
-evaluations, inertia 0.2, `c1 = c2 = 2`, one mutation move, final local-search
-budget 150, no early stop and no time limit, seed 42. The settings were chosen
-on `instances_osm/road_tuning` (4 days), which is not part of the comparison
-below.
+Configuration of the run: discrete swarm, whole-trip relinking
+(`relink="trips"`), 80 particles, 20,000 evaluations, inertia 0.2,
+`c1 = c2 = 2`, one mutation move, final local-search budget 150, no early stop
+and no time limit, seed 42. The settings were chosen on the tuning days (see
+"Tuning on 100 days"); `data/osm` is not one of them.
 
 Result on **`data/osm`** (our OSM road data, the default; the run in `output/`):
 
 | Metric | Value |
 |---|---:|
-| True cost | **1,461.19 EUR** |
+| True cost | **1,457.01 EUR** |
 | Penalty | 0.00 EUR (feasible, `check_solution`: no errors) |
-| Trips | 16 (10-30 customers each) |
-| Distance | 801.9 km |
-| Working time | 66.41 h |
-| Overtime | 26.41 h, all unavoidable (avoidable 0.00 h) |
-| Overtime premium | 356.84 EUR |
-| Improvement over the best start plan | 77.78 EUR: 75.27 in the swarm loop, 2.52 in the final polish |
-| Runtime | about 72 s, 20,000 evaluations in the loop |
+| Trips | 16 (10-34 customers each) |
+| Distance | 813.9 km |
+| Working time | 66.93 h |
+| Overtime | 26.93 h, all unavoidable (avoidable 0.00 h) |
+| Overtime premium | 354.79 EUR |
+| Improvement over the best start plan | 65.42 EUR, all in the swarm loop (final polish 0.00) |
+| Runtime | about 108 s, 20,000 evaluations in the loop |
 
 | Vehicle | Type | Trips | Day | Overtime | Cost |
 |---|---|---:|---|---:|---:|
-| 1 | Caddy | 2 | 08:00-17:01 | 1.01 h | 138.18 EUR |
-| 2 | Caddy | 3 | 08:00-19:44 | 3.73 h | 215.02 EUR |
-| 3 | Sprinter | 4 | 08:00-23:36 | 7.60 h | 354.53 EUR |
-| 4 | Sprinter | 4 | 08:00-23:57 | 7.96 h | 365.32 EUR |
-| 5 | MAN TGL | 3 | 08:00-22:06 | 6.11 h | 388.14 EUR |
+| 1 | Caddy | 2 | 08:00-18:00 | 2.01 h | 166.39 EUR |
+| 2 | Caddy | 3 | 08:00-21:11 | 5.19 h | 248.15 EUR |
+| 3 | Sprinter | 5 | 08:00-23:49 | 7.82 h | 358.32 EUR |
+| 4 | Sprinter | 4 | 08:00-23:56 | 7.93 h | 367.38 EUR |
+| 5 | MAN TGL | 2 | 08:00-19:59 | 3.98 h | 316.76 EUR |
 
 Every vehicle is back before 24:00. The street map draws all 266 legs exactly
 on the cost matrix. One seed is one sample: on this dataset the memetic method
 reaches 1,429.38 EUR with seed 42, but over seeds 1-5 its mean is 1,441.7 EUR
-(1,423-1,487) and the swarm's is 1,437.2 EUR (1,417-1,445).
+(1,423-1,487) and that of Basic PSO is 1,437.2 EUR (1,417-1,445). The 100-day
+test below is the fair comparison of Basic and Tuned PSO.
 
 Same configuration on **`data/base`** (straight line × 1.3, 08:00-23:00 day):
-**1,165.33 EUR**, 15 trips, 732.3 km, 17.36 h overtime (all unavoidable),
+**1,161.68 EUR**, 15 trips, 720.3 km, 17.13 h overtime (all unavoidable),
 feasible.
 
 ---
@@ -811,9 +825,26 @@ them (400 runs per setting):
 Wilcoxon signed-rank test over the 80 day means: p = 1.9e-11. The runner-up
 (`snap`, swarm 80, inertia 0.4) is 1.7 EUR behind, which is not a clear
 difference (p = 0.58). The swarm shares leave out three days on which a start
-plan breaks the 16 h day; the costs include them. The final test on 100 unused
-days (5001-5100), with the learning switched off on 20 of them, has not been
-run yet.
+plan breaks the 16 h day; the costs include them.
+
+**Final test (30 November 2026):** 100 unused days (5001-5100), five seeds:
+
+| | Basic PSO | Tuned PSO |
+|---|---:|---:|
+| Mean cost per day | 1,436.3 EUR | **1,421.0 EUR (-15.3, -1.1 %)** |
+| Days won | 16 | **84** of 100 |
+| Improvement made in the swarm step | 93.5 % | **96.0 %** |
+
+p = 8.6e-14. With the learning switched off (first 20 days) Tuned PSO costs
+74.5 EUR more per run, worse in 100 of 100 runs. The independent evaluator
+agrees with all 1,200 saved plans. Report: `output/testing_result/report.html`.
+
+**Price per trip (experiment, not adopted):** a price of 10 EUR per trip in the
+Split step, chosen on days 8001-8008, saves 18.8 EUR per day on days 8009-8020
+(9 of 12 days, p = 0.034). It never enters the cost. The start plans are already
+23.3 EUR cheaper, so the gain comes from the Split and not from the swarm. 90 s
+of local search on Tuned PSO plans (8 days) saves another 135.2 EUR (9.6 %).
+Report: `output/trip_price_result/report.html`.
 
 Rules written before the results:
 `docs/superpowers/specs/2026-11-29-trip-relinking-design.md`. Everything else:
@@ -833,6 +864,6 @@ Rules written before the results:
 - The fleet is fixed and every vehicle may perform multiple depot-return
   trips.
 - The minimum-customer rule is soft by design; the reported benchmark solution
-  has 10–30 customers on every trip.
+  has 10–34 customers on every trip.
 - Results are deterministic for a fixed seed on the same NumPy/BLAS setup, but
   small platform-dependent floating-point differences can change tie-breaks.

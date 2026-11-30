@@ -35,3 +35,20 @@
 2026-11-29 18:04 tune100_stage3: done, 1200 runs
 2026-11-29 18:04 stage 3: {"candidate": "T_trips_c2_i0.2_s80", "mean_difference": -15.24561949999999, "days_won": 71, "days": 80, "p": 1.883216708259436e-11, "swarm_share": 0.9969658843953324, "adopted": true, "tuned": "T_trips_c2_i0.2_s80"}
 2026-11-29 18:04 test100: 2 settings x 100 days x 5 seeds, learning off on 20 days
+2026-11-29 22:47 tune_trip_r1: 5 settings x 4 days x 5 seeds, learning off on 0 days
+2026-11-29 22:47 tune_trip_r1: done, 100 runs
+2026-11-29 22:47 round 1: best mode snap, second trips
+2026-11-29 22:47 tune100_stage1: 14 settings x 8 days x 5 seeds, learning off on 0 days
+2026-11-29 22:47 tune100_stage1: done, 560 runs
+2026-11-29 22:47 stage 1: T_segment_c2_i0.2_s40, T_snap_c2_i0.4_s40, T_trips_c2_i0.2_s40, T_trips_c3_i0.2_s40, T_snap_c2_i0.2_s80, T_trips_c2_i0.2_s80, T_snap_c2_i0.4_s80
+2026-11-29 22:47 tune100_stage2: 7 settings x 12 days x 5 seeds, learning off on 0 days
+2026-11-29 22:47 tune100_stage2: done, 420 runs
+2026-11-29 22:47 stage 2: finalists T_snap_c2_i0.4_s80, T_trips_c2_i0.2_s80
+2026-11-29 22:47 tune100_stage3: 3 settings x 80 days x 5 seeds, learning off on 0 days
+2026-11-29 22:47 tune100_stage3: done, 1200 runs
+2026-11-29 22:47 stage 3: {"candidate": "T_trips_c2_i0.2_s80", "mean_difference": -15.24561949999999, "days_won": 71, "days": 80, "p": 1.883216708259436e-11, "swarm_share": 0.9969658843953324, "adopted": true, "tuned": "T_trips_c2_i0.2_s80"}
+2026-11-29 22:47 test100: 2 settings x 100 days x 5 seeds, learning off on 20 days
+2026-11-30 02:42 test100: done, 1000 runs
+2026-11-30 02:42 test100: independent evaluator: 1200 of 1200 plans pass
+2026-11-30 02:42 result folders written
+2026-11-30 02:42 all done

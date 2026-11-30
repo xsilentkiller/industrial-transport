@@ -1,0 +1,17 @@
+Rules, written on 2026-11-29 at 23:50, before any of these runs (short trials
+on day 8021 with 2,500 plans had been seen: prices 40 and 80 broke the 16 h day,
+and the truck block hardly changed the plan):
+1. Settings: a price of 5, 10 or 20 EUR per trip in the Split step, and the
+   "truck block" (the front of the tour may become one truck trip).  The rest is
+   Tuned PSO: trips, swarm 80, c 2, inertia 0.2, 20,000 scored plans.
+2. Choice: tuning days 8001-8008, seeds 1-5, against the Tuned PSO runs that the
+   100-day tuning already made on these days and seeds.  Control: Tuned PSO is run
+   again with seed 1 and must give the stored numbers.
+3. Confirmation: the cheapest setting on days 8009-8020, seeds 1-5, against the
+   stored Tuned PSO runs of these days.  It "helps" only if it is cheaper on
+   average with Wilcoxon p < 0.05 over the 12 day means.
+4. If no setting is cheaper on the first 8 days, the confirmation is skipped.
+5. Diagnosis: a plain local search (90 s, scored like the independent judge)
+   starts from the Tuned PSO plans of seed 1.  It measures how much an inter-trip
+   local search would still gain.  It is not part of any solver.
+6. Nothing is adopted automatically, and no test day (5001-5100) is used.

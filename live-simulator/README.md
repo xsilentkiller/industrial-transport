@@ -40,7 +40,8 @@ python -m experiments.build_live_package --id pso-5days     # --seed, --days
 
 It solves every day with the discrete swarm, draws the routes along the OSM
 streets and writes `public/packages/<id>/`. The shown package `pso-5days` is
-seed 42; its day 1 is the project's `data/osm` result (1,461.19 EUR).
+seed 42, planned with Basic PSO (1,461.19 EUR on day 1, the `data/osm` day). The
+solver's default is now Tuned PSO, so `output/` shows another plan for that day.
 
 ## The data contract (schema 1)
 
@@ -59,7 +60,7 @@ minutes after midnight, money is EUR, points are `[lat, lon]`.
 | `dayStart`, `dayEnd` | e.g. 480 and 1440 (08:00-24:00) |
 | `maxAttempts` | e.g. 3 |
 | `assumptions` | optional note on how the data was made (kept in the file, not shown on the pages) |
-| `vans` | `[{id, model, maxKg, maxM3}]`, any number |
+| `vans` | `[{id, model, maxKg, maxM3, litresPerKm}]`, any number; `litresPerKm` is optional (all vans or none), without it the pages show no litres |
 | `days` | `[{day: 1, file: "day1.json"}, ...]`, any number |
 
 `dayN.json`

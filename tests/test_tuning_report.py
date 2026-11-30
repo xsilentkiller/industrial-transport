@@ -102,6 +102,27 @@ class TestReport(unittest.TestCase):
         root = self.build([("test100", {TODAY: 0}, 10, 3)], {"decision": d})
         self.assertIn("did not change the default", (root / "testing_result" / "report.html").read_text(encoding="utf-8"))
 
+    def test_heavy_day_does_not_change_the_improvement(self):
+        d = {"candidate": BEST, "mean_difference": -8.0, "days_won": 18, "days": 20, "p": 0.001, "swarm_share": 0.93, "adopted": True, "tuned": BEST}
+        with tempfile.TemporaryDirectory() as tmp:
+            comp = Path(tmp) / "comparison"
+            fake(comp, "test100", {TODAY: 0, BEST: -8}, 10, 3)
+            p = comp / "test100" / "runs.csv"
+            with open(p, encoding="utf-8") as f:
+                rows = list(csv.DictReader(f))
+            for r in rows:
+                if r["instance"] == "day_9":
+                    r["start_cost"], r["credit_swarm"] = 13000, 11500
+            with open(p, "w", encoding="utf-8", newline="") as f:
+                w = csv.DictWriter(f, fieldnames=list(rows[0]))
+                w.writeheader()
+                w.writerows(rows)
+            with (mock.patch.object(tr, "COMP", comp), mock.patch.object(tr, "TUNING", Path(tmp) / "a"), mock.patch.object(tr, "TESTING", Path(tmp) / "b")):
+                tr.testing({"decision": d})
+            text = (Path(tmp) / "b" / "report.html").read_text(encoding="utf-8")
+        self.assertIn("70.0 € cheaper than the best start plan", text)
+        self.assertIn("thousands of €): day_9", text)
+
     def test_labels(self):
         self.assertEqual(tr.label(TODAY), "Basic PSO")
         self.assertEqual(tr.label("B_c2m1s40"), "Basic PSO")

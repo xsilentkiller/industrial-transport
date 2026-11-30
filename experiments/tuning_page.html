@@ -125,6 +125,8 @@ dl.gl { display: grid; grid-template-columns: minmax(130px, 200px) 1fr; gap: 10p
     <div class="panel"><h3>All 80 days of the final round</h3><div class="key" id="storykey"></div><div id="storychart"></div><p class="note">One bar per delivery day, sorted. Below the line, Tuned PSO is cheaper. Point at a bar for the numbers of that day.</p></div></section>
   <section id="work" data-nav="Is it the swarm?"><h2>Is it the swarm?</h2><p class="lead">Yes. Nearly all of the improvement over the best starting plan is found by the swarm. Only a small rest comes from a short clean-up of the routes at the end.</p>
     <div class="panel"><div class="sh" id="sharebars"></div><p class="note" id="sharenote"></p></div></section>
+  <section id="test" data-nav="The final test" hidden><h2>The final test</h2><p class="lead" id="testtext"></p>
+    <div class="panel"><div class="pair" id="testpair"></div></div><div class="panel"><ul id="testlist"></ul></div></section>
   <section id="unknown" data-nav="Not known yet"><h2>What we do not know yet</h2><div class="panel"><ul id="unknownlist"></ul></div></section>
 </div>
 <details id="full"><summary>Full details<small>Every round, setting, day and run, the statistics, the rules and the log.</small></summary>
@@ -321,8 +323,16 @@ function setName(m) { return Object.keys(S).find(k => S[k].mode === m && S[k].c 
     fit($('storychart'), w => dayBars(w, dec.tuned));
     $('sharebars').innerHTML = [[dec.tuned, rt], [T, rb]].map(([m, r]) => `<span>${esc(lab(m))}</span><div class="st" data-tip="${esc(lab(m))}\nswarm ${pc(r.share)}\nfinal clean-up ${pc(1 - r.share)}"><i style="--c:${col(m)};width:${100 * r.share}%"></i><i style="width:${100 - 100 * r.share}%"></i></div><span></span><span class="note"><b>${pc(r.share)}</b> found by the swarm, ${pc(1 - r.share)} by the final clean-up</span>`).join('');
     $('sharenote').textContent = 'The swarm part includes a quick check of the stop order inside each trip, which belongs to pricing a plan. Days on which the starting plan breaks the 16 hour limit are left out here, because repairing them would push the swarm part close to 100 %.';
-    $('unknownlist').innerHTML = [`<b>New days.</b> The final test on 100 days that nobody has used yet is ${D.test_started ? 'under way' : 'still to come'}.`,
-      '<b>Learning switched off.</b> The same test will also show what Tuned PSO can do when its plans cannot learn from each other. The gap is the value of the swarm.',
+    const X = D.test; $('test').hidden = !X;
+    if (X) {
+      $('testtext').innerHTML = `The last check used ${X.days} delivery days that nobody had used before, again five times each. Tuned PSO was cheaper on <b>${X.wins} of ${X.days} days</b>.`;
+      $('testpair').innerHTML = [['Basic PSO', f1(X.basic) + ' €', 'average cost of a day'], ['Tuned PSO', f1(X.tuned) + ' €', 'average cost of a day'], ['Saved', f1(-X.diff) + ' €', `per day, likely between ${f1(-X.high)} and ${f1(-X.low)} €`]].map(x => `<div><span>${x[0]}</span><b>${x[1]}</b><span class="note">${x[2]}</span></div>`).join('');
+      $('testlist').innerHTML = [X.off_runs ? `<b>Learning switched off.</b> On the first ${X.off_days} of these days Tuned PSO also ran without learning. A plan then costs ${f1(X.off_diff)} € more on average, and it was worse in ${X.off_worse} of ${X.off_runs} runs. That gap is the value of the swarm.` : '',
+        `<b>Found by the swarm:</b> ${pc(X.share)} of the improvement, without the heavy days.`,
+        X.judged ? `<b>Checked independently.</b> A separate evaluator, which uses no code of the solver, agrees with ${(X.judged.plans - X.judged.failed).toLocaleString('en-US')} of ${X.judged.plans.toLocaleString('en-US')} saved plans.` : ''].filter(Boolean).map(x => `<li>${x}</li>`).join('');
+    }
+    $('unknownlist').innerHTML = [...(X ? [] : [`<b>New days.</b> The final test on 100 days that nobody has used yet is ${D.test_started ? 'under way' : 'still to come'}.`,
+      '<b>Learning switched off.</b> The same test will also show what Tuned PSO can do when its plans cannot learn from each other. The gap is the value of the swarm.']),
       '<b>The best possible plan.</b> Nobody knows the cheapest plan for these days, so we know how much we improved, not how much is left.',
       `<b>The best possible setting.</b> We tried ${Object.keys(S).length} of 135 settings.${run ? ` The runner-up is only ${f1(run.vs.mean - rt.vs.mean)} € behind, which is too close to call.` : ''}`].map(x => `<li>${x}</li>`).join('');
     $('gltuned').textContent = `The setting adopted by this tuning: copies ${D.modes[t.mode]}, learning strength ${t.c}, own random changes ${t.inertia}, swarm ${t.swarm}.`;
@@ -348,7 +358,7 @@ if (dec && dec.adopted) {
   h += '</ul>';
   const other = ranked.find(r => r.name !== (L && L.name));
   if (other) h += `<p>The other finalist, ${dot(other.name)}<b>${esc(lab(other.name))}</b>, is at ${sg(other.vs.mean)} € per day and wins ${other.vs.wins} of ${other.vs.n} days. The two finalists are ${f1(Math.abs(other.vs.mean - L.vs.mean))} € apart.</p>`;
-  h += `<p class="note">${D.test_started ? 'The final test on the 100 unused days has been started.' : 'The final test on the 100 unused days (5001 to 5100) has not been started. It waits for an order.'}</p>`;
+  h += `<p class="note">${D.test ? `The final test on ${D.test.days} unused days is done: ${sg(D.test.diff)} € per day against Basic PSO (95 % interval ${sg(D.test.low)} to ${sg(D.test.high)}), cheaper on ${D.test.wins} of ${D.test.days} days.` : D.test_started ? 'The final test on the 100 unused days has been started.' : 'The final test on the 100 unused days (5001 to 5100) has not been started. It waits for an order.'}</p>`;
   $('rulebox').innerHTML = h;
 }
 
@@ -361,7 +371,7 @@ if (dec && dec.adopted) {
     tune100_stage2: dd.finalists && `Finalists: <b>${names(dd.finalists)}</b>.`,
     tune100_stage3: dec ? `${dec.adopted ? 'Adopted' : 'Not adopted'}: <b>${esc(lab(dec.candidate))}</b>.` : `Running: ${s3.finished_runs} of ${s3.expected_runs} runs.` };
   $('steps').innerHTML = D.stages.map(s => `<div class="step"><h3>${s.title}</h3><div><p>${s.why}</p><p class="note">${s.settings.length} settings × ${s.n_days} days × ${D.seeds.length} seeds = ${s.expected_runs.toLocaleString('en-US')} runs on ${s.days}. Finished: ${s.finished_runs.toLocaleString('en-US')}, failed: ${s.failed_runs}. ${s.cpu_hours.toFixed(1)} h of computer time.</p><p>${res[s.id] || ''}</p></div></div>`).join('')
-    + `<div class="step"><h3>Test</h3><div><p>The tuned version, and Basic PSO if it changed, once on 100 unused days with five seeds. Learning switched off on the first 20 days.</p><p class="note">${D.test_started ? 'Started.' : 'Not started.'}</p></div></div>`;
+    + `<div class="step"><h3>Test</h3><div><p>The tuned version, and Basic PSO if it changed, once on 100 unused days with five seeds. Learning switched off on the first 20 days.</p><p class="note">${D.test ? `Finished: ${D.test.runs + D.test.off_runs + (D.test.judged ? D.test.judged.plans - D.test.runs - D.test.off_runs : 0)} runs. ${sg(D.test.diff)} € per day, cheaper on ${D.test.wins} of ${D.test.days} days.` : D.test_started ? 'Started.' : 'Not started.'}</p></div></div>`;
   const parts = [['Round 2', 8, '--snap'], ['Round 3', 12, '--trip'], ['Final round', 80, '--segment'], ['Test, 100 unused days', 100, '--mark']];
   $('daymap').innerHTML = parts.map(([n, k, c]) => (k === 100 ? '<b></b>' : '') + `<i style="--c:var(${c})" data-tip="${n}"></i>`.repeat(k)).join('');
   $('daykey').innerHTML = parts.map(([n, k, c]) => `<span><i style="--c:var(${c});border-radius:0"></i>${n}${k < 100 ? ': ' + k + ' days' : ''}</span>`).join('');
@@ -476,12 +486,12 @@ if (L) {
     `<b>Not every combination was tried.</b> ${n} of 135 possible settings were tested. For example, several trips with own changes 0.4 was never run, because the plan gave the second way of copying only three variants. The tuned setting is the best of those tested, not proven to be the best possible.`,
     `<b>Same addresses.</b> All days use the same 250 addresses with different orders, so the result holds for this customer set.`,
     `<b>No known optimum.</b> The numbers show the improvement over Basic PSO. They do not show the distance to the best possible plan.`,
-    `<b>The swarm share includes 2-opt.</b> Scoring a plan includes one pass of 2-opt inside each trip. The cleaner test is to switch the learning off, which is part of the final test and has not been done for the new settings yet.`,
+    `<b>The swarm share includes 2-opt.</b> Scoring a plan includes one pass of 2-opt inside each trip. The cleaner test is to switch the learning off${D.test && D.test.off_runs ? `: in the final test that costs ${f1(D.test.off_diff)} € more per run, in ${D.test.off_worse} of ${D.test.off_runs} runs` : ', which is part of the final test and has not been done for the new settings yet'}.`,
     `<b>Cost includes soft penalties.</b> The soft rules (10 to 50 customers per trip, 10 % volume reserve) add a small penalty to the cost, up to a few € per plan. Real cost and penalty are listed separately.`,
     `<b>The memetic method is left out.</b> It was dropped before the tuning. Twelve runs that were already queued in Round 1 are not shown here.`,
     `<b>The rules changed before the results.</b> The rounds, the two sets of 100 days and the five seeds replaced a smaller plan while Round 1 was running. Only single lines of its log had been seen. All changes are dated in the rules below.`,
     `<b>One restart.</b> The pipeline was restarted once at 10:39 on 29 November to add a pause before the test. Finished runs were kept, interrupted ones were repeated, and the same choices came out again.`,
-    `<b>Feasibility</b> is the solver's own check. ${infeas === 0 ? `All ${totalRuns.toLocaleString('en-US')} final plans pass it.` : `${infeas} plans fail it.`} The tuning runs did not save their routes; the final test will, and an independent evaluator will check them.`];
+    `<b>Feasibility</b> is the solver's own check. ${infeas === 0 ? `All ${totalRuns.toLocaleString('en-US')} final plans pass it.` : `${infeas} plans fail it.`} The tuning runs did not save their routes; ${D.test && D.test.judged ? `the final test did, and an independent evaluator agrees with ${(D.test.judged.plans - D.test.judged.failed).toLocaleString('en-US')} of ${D.test.judged.plans.toLocaleString('en-US')} plans` : 'the final test will, and an independent evaluator will check them'}.`];
   $('caveats').innerHTML = c.map(x => `<li>${x}</li>`).join('');
 }
 
@@ -508,7 +518,7 @@ if (L) {
 $('settab').innerHTML = table(['Setting', ['Name in the code', 'l'], ['Copies', 'l'], 'c1 = c2', 'Chance of a pull', 'Inertia', 'Swarm', 'Iterations', ['Rounds played', 'l']], Object.values(S).map(x => tr([dot(x.name) + esc(x.label) + (x.label === x.detail ? '' : ` <span class="note">(${esc(x.detail)})</span>`), [`<code>${x.name}</code>`, 'l'], [x.mode, 'l'], x.c, (100 * x.pull).toFixed(0) + ' %', x.inertia, x.swarm, x.iterations, [D.stages.filter(s => s.settings.includes(x.name)).map(s => s.title).join(', '), 'l']], x.name === T ? 'hit' : '')));
 $('rules').textContent = D.rules; $('log').textContent = D.log; $('json').textContent = JSON.stringify(D.decisions, null, 1);
 $('env').textContent = `Python ${D.python}, 8 processor threads, 7 runs at a time.`;
-$('nav').innerHTML = [...document.querySelectorAll('#story:not([hidden]) section[data-nav]')].map(x => `<a href="#${x.id}">${x.dataset.nav}</a>`).join('') + '<a href="#full">Full details</a>';
+$('nav').innerHTML = [...document.querySelectorAll('#story:not([hidden]) section[data-nav]:not([hidden])')].map(x => `<a href="#${x.id}">${x.dataset.nav}</a>`).join('') + '<a href="#full">Full details</a>';
 $('fullnav').innerHTML = [...document.querySelectorAll('#full section[data-nav]')].map(x => `<a href="#${x.id}" style="color:inherit">${x.dataset.nav}</a>`).join('');
 const openFor = () => { const t = location.hash && document.getElementById(location.hash.slice(1)); const f = $('full'); if (t && f.contains(t)) { f.open = true; t.scrollIntoView() } };
 addEventListener('hashchange', openFor); openFor();
