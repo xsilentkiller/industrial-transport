@@ -15,7 +15,7 @@
 \maketitle
 
 \begin{abstract}
-We plan the daily furniture deliveries to 250 customers in Budapest with five vans of three types. Vans may drive several trips, overtime is paid double, and a 16-hour day and the van capacities must be kept. We solve this with a discrete particle swarm: a particle is one order of all customers, a dynamic program cuts it into trips, and particles learn by copying one to four whole trips from their own best plan and from the best plan of the swarm. No local search is applied to the best plan inside the loop. The settings were tuned on 104 days (2,280 runs) and then tested once on 100 unused days with five seeds. The tuned swarm costs 1,421.0~EUR per day, 15.3~EUR (1.1~\%) less than our swarm before tuning (95~\% interval 12.2 to 18.3~EUR, cheaper on 84 of 100 days). With the learning switched off, the cost rises by 74.5~EUR per run, in 100 of 100 runs. An evaluator that uses no code of the solver confirmed all 1,200 plans of the test.
+We plan the daily furniture deliveries to 250 customers in Budapest with five vans of three types. Vans may drive several trips, overtime is paid double, and a 16-hour day and the van capacities must be kept. We solve this with a discrete particle swarm: a particle is one order of all customers, a dynamic program cuts it into trips, and particles learn by copying one to four whole trips from their own best plan and from the best plan of the swarm. No local search is applied to the best plan inside the loop. The settings were tuned on 104 days (2,280 runs) and then tested once on 100 unused days with five seeds. The tuned swarm costs 1,421.0~EUR per day, 15.3~EUR (1.1~\%) less than our swarm before tuning (95~\% interval 12.2 to 18.3~EUR, cheaper on 84 of 100 days). With relinking switched off, the cost rises by 74.5~EUR per run on 20 of these days, in 100 of 100 runs. An evaluator that uses no code of the solver confirmed all 1,200 plans of the test.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -27,28 +27,28 @@ particle swarm optimization, vehicle routing, path relinking, multiple trips, Op
 Planning which van delivers to which customer, and in which order, is a vehicle routing problem (VRP)~\cite{tan}. In our course project the problem has a fixed, mixed fleet, several trips per van~\cite{sahin}, paid overtime, and real directed roads. The project asks for a solution with swarm intelligence.
 
 
-Particle swarms have been used for the VRP for two decades~\cite{reong}. Two recent examples combine the swarm with a neighbourhood search: Islam et al.~\cite{islam} use variable neighbourhood search to bring solutions to local optima, and Wu et al.~\cite{wu} add a remove-and-reinsert search. Thammano and Rungwachira~\cite{thammano} combine an ant system with a sweep start, path relinking, and local search. Vidal~\cite{vidal} describes an open genetic search for the capacitated VRP that decodes giant tours with the Split algorithm. Holló-Szabó and Botzheim~\cite{hollo} treat the capacitated VRP with asymmetric distances and use variants of 2-opt, and Ben Ticha et al.~\cite{benticha} plan with travel times on the segments of a road network. Our solver is built from the same kinds of parts: a giant tour with Split, path relinking, 2-opt inside trips, a sweep as one of the start rules, and directed road data.
+Particle swarms have been used for the VRP for two decades~\cite{reong}. Two recent examples combine the swarm with a neighbourhood search: Islam et al.~\cite{islam} use variable neighbourhood search to bring solutions to local optima, and Wu et al.~\cite{wu} add a remove-and-reinsert search. Thammano and Rungwachira~\cite{thammano} combine an ant system with a sweep start, path relinking, and local search. Vidal~\cite{vidal} describes an open genetic search for the capacitated VRP that decodes giant tours with the Split algorithm. Holló-Szabó and Botzheim~\cite{hollo} treat the capacitated VRP with asymmetric distances and use variants of 2-opt, and Ben Ticha et al.~\cite{benticha} plan with travel times on the segments of a road network. Our solver is built from the same kinds of parts: a giant tour with Split, path relinking, 2-opt inside trips, a sweep as one of the start rules, and directed road data. Unlike~\cite{islam,wu,thammano}, it applies no local search to the best plans inside the loop; its relinking move copies complete van trips, as cut by Split, and puts them at trip borders of the particle.
 
 
-Our first solver was a particle swarm with random keys and a local search in every round. Measuring one run on the main dataset showed a weakness: the swarm had improved the best plan by 1.03~EUR and the local search by 135.2~EUR. We therefore built a discrete swarm in which the particles have to find the improvement themselves. A comparison on 21 days with five seeds confirmed the difference: in the first solver the local search made 97.0~\% of the improvement and the swarm step 2.9~\%, in the new swarm the swarm step made 93.1~\%. It also showed a price: the new swarm (\emph{Basic PSO} below) was 0.9~\% more expensive. This paper describes the discrete swarm, how we tuned it, and a test on unused days.
+Our first solver was a particle swarm with random keys and a local search in every round. Measuring one run on the main dataset showed a weakness: the swarm had improved the best plan by 1.03~EUR and the local search by 135.2~EUR. We therefore built a discrete swarm in which the particles have to find the improvement themselves. A comparison on 21 days with five seeds confirmed the difference: in the first solver the local search made 97.0~\% of the improvement and the swarm step 2.9~\%; in the new swarm, the swarm step made 93.1~\%. It also showed a drawback: the new swarm (\emph{Basic PSO} below) was 0.9~\% more expensive. This paper describes the discrete swarm, how we tuned it, and a test on unused days.
 
 
-We report three things: (i) a swarm move that copies whole trips, so that a set of customers that fits one van stays together; (ii) a tuning and a test on separate days, with rules written down before the results were evaluated; (iii) a test with the learning switched off.
+We report three things: (i) a swarm move that copies whole trips, so that a set of customers that fits one van stays together; (ii) tuning and testing on separate days, with rules written down before the results were evaluated; and (iii) a test with relinking switched off.
 
 
 \section{Problem}
 
 \subsection{Task and Rules}
 
-One depot serves 250 customers in one day (Fig. \ref{fig:map}). Table \ref{tab:fleet} lists the vans. Every customer is visited exactly once, every trip starts and ends at the depot, and a van may drive several trips. Weight and cargo volume are hard limits. All vans start at 08:00 and must be back by 24:00. Loading and unloading are working time; time above 8 h per van and day is paid double. Three rules are soft and only add a penalty to the search: using more than 90~\% of the cargo volume, fewer than 10, or more than 50 customers on a trip.
+One depot serves 250 customers in one day (Fig.~\ref{fig:map}). Table~\ref{tab:fleet} lists the vans. Every customer is visited exactly once, every trip starts and ends at the depot, and a van may drive several trips. Weight and cargo volume are hard limits. All vans start at 08:00 and must be back by 24:00. Loading and unloading are working time; time above 8 h per van and day is paid double. Three rules are soft; breaking them only adds a penalty in the search: using more than 90~\% of the cargo volume, fewer than 10, or more than 50 customers on a trip.
 
 
-\begin{table}[t]\caption{Fleet}\label{tab:fleet}\centering\footnotesize
-\begin{tabular}{lccccc}\hline
-Van & Number & kg & m$^3$ & L/100 km & EUR/h \\ \hline
-VW Caddy & 2 & 680 & 3.1 & 5.35 & 12 \\
-Mercedes Sprinter & 2 & 1,231 & 10.5 & 9.05 & 13 \\
-MAN TGL & 1 & 5,480 & 42.7 & 21.00 & 16 \\
+\begin{table}[t]\caption{Fleet: Payload, Volume, Fuel, Maintenance, Wage}\label{tab:fleet}\centering\footnotesize
+\begin{tabular}{lcccccc}\hline
+Van & No. & kg & m$^3$ & L/100 km & EUR/1,000 km & EUR/h \\ \hline
+VW Caddy & 2 & 680 & 3.1 & 5.35 & 80 & 12 \\
+MB Sprinter & 2 & 1,231 & 10.5 & 9.05 & 120 & 13 \\
+MAN TGL & 1 & 5,480 & 42.7 & 21.00 & 250 & 16 \\
 \hline\end{tabular}\end{table}
 
 \begin{figure}[t]\centering\includegraphics[width=0.8\columnwidth]{figures/map.pdf}\caption{The 250 customers of the main dataset and the depot. Map data: OpenStreetMap contributors~\cite{osm}.}\label{fig:map}\end{figure}
@@ -58,7 +58,7 @@ MAN TGL & 1 & 5,480 & 42.7 & 21.00 & 16 \\
 The 250 customers are drawn from 1,500 real addresses of Budapest. Orders are generated: one to four pieces of furniture per customer (probabilities 0.4, 0.3, 0.2, 0.1) from a cleaned list of 168 products with real sizes and weights. Loading an order takes 3 min plus 0.05 min/kg, unloading 5 min plus 0.05 min/kg. In the main dataset the orders weigh 5,265 kg and fill 124.0 m$^3$, and loading and unloading alone take 42.1 h, more than five normal shifts. A \emph{day} is the same 250 addresses with new orders from a new random seed.
 
 
-Distances and driving times come from the road network of OpenStreetMap~\cite{osm}. Dijkstra's algorithm gives the fastest path between all pairs of addresses, with one-way streets, fixed speeds per road class (15 to 60 km/h), and speed limits where they are lower. Both matrices are directed. Traffic is not modelled.
+Distances and driving times come from the road network of OpenStreetMap~\cite{osm}. Dijkstra's algorithm gives the fastest path between all pairs of addresses, with one-way streets, fixed speeds per road class (15 to 60 km/h), and speed limits where they are lower. Both the distance and the time matrix are asymmetric. Traffic is not modelled.
 
 
 \subsection{Objective}
@@ -84,7 +84,7 @@ where $q_r$ and $n_r$ are the volume and the number of customers of a trip, $V_k
 
 \subsection{Particle and Scoring}
 
-A particle is a permutation of all customers (a giant tour) without trip borders, as in~\cite{vidal}. SCORE in Fig. \ref{fig:algorithm} turns it into a plan. \emph{Split} finds the cheapest way to cut the tour into consecutive trips by dynamic programming,
+A particle is a permutation of all customers (a giant tour) without trip borders, as in~\cite{vidal}. SCORE in Fig.~\ref{fig:algorithm} turns it into a plan. \emph{Split} finds the cheapest way to cut the tour into consecutive trips by dynamic programming,
 
 
 \begin{equation}
@@ -96,7 +96,7 @@ where $g$ is the cost of one trip with these customers, including the overtime o
 
 \subsection{Swarm Move}
 
-The swarm keeps the idea of particle swarms~\cite{pso} that every particle is guided by its own best and by the best of the swarm, with path relinking on permutations instead of velocities. In every step a particle (i) makes one random swap or insert with probability $\omega$, (ii) relinks towards its own best with probability $\min(1, c_1 r_1)$, and (iii) relinks towards the swarm best with probability $\min(1, c_2 r_2)$, where $r_1$ and $r_2$ are uniform in [0, 1]. For $c$ = 2 a particle relinks in 75~\% of the steps on average.
+The swarm keeps the idea of particle swarms~\cite{pso} that every particle is guided by its own best and by the best of the swarm, with path relinking on permutations instead of velocities. In every step a particle (i) makes one random swap or insert with probability $\omega$, (ii) relinks towards its own best with probability $\min(1, c_1 r_1)$, and (iii) relinks towards the swarm best with probability $\min(1, c_2 r_2)$, where $r_1$ and $r_2$ are uniform in [0, 1]. For $c$ = 2, each of the two relinking moves is applied in 75~\% of the steps on average.
 
 
 \emph{Relinking} copies one to four randomly chosen whole trips of the better plan. Each trip stays one block and is put at a border between two trips of the particle, as close as possible to its position in the better tour. All other customers keep their order, so the result is again a permutation. Basic PSO instead copies a random block of the better tour, which may start and end in the middle of a trip.
@@ -128,7 +128,7 @@ RELINK(x, g): copy 1 to 4 random whole trips of g;
 
 \subsection{Start and End}
 
-The start tours come from nearest neighbour, a polar sweep, two versions that put small orders first, and a randomised nearest neighbour; all but the first four tours get two to six random changes. The search stops after $B$ = 20,000 scored plans. Then one polish with 150 random 2-opt, relocate and swap moves follows, each kept only if it is cheaper. It is counted separately from the swarm.
+The start tours come from nearest neighbour, a polar sweep, two versions that put small orders first, and a randomised nearest neighbour; all but the first four tours get two to six random changes. The search stops after $B$ = 20,000 scored plans. A final polish of 150 random 2-opt, relocate and swap moves follows, each kept only if it is cheaper. It is counted separately from the swarm.
 
 
 \section{Experiments}
@@ -138,12 +138,12 @@ The start tours come from nearest neighbour, a polar sweep, two versions that pu
 All settings get the same budget of 20,000 scored plans and the same five seeds on every day. We tuned four values: what is copied (five ways), the learning strength $c$ = $c_1$ = $c_2$, $\omega$, and the number of particles $m$. Four rounds used separate days: 5 settings on 4 days that had already been used in earlier work, 14 settings on 8 new days, 7 settings on 12 new days, and 3 settings on 80 new days; 17 different settings and 2,280 runs in total. The rule for the last round was fixed before its results: adopt the better finalist if it is cheaper than Basic PSO with Wilcoxon p $<$ 0.05 over the 80 day means and a swarm share of at least 85~\%. The plan of the rounds was changed twice while the first round was running, before its results were evaluated; the changes are dated in the repository. Both versions were run once on the 100 test days, after the decision; nothing was tuned on them.
 
 
-We average the five seeds of a day first and treat days as the sample: 95~\% intervals are Student t intervals over the day differences and p values come from the Wilcoxon signed-rank test. The \emph{swarm share} is the part of the improvement over the best start plan that was found in the loop and not by the polish. On 3 test days and 3 days of the last round a start plan breaks the 16-hour day and carries a penalty of thousands of euros; these days count in all cost comparisons, but not in the shares and in Fig. \ref{fig:convergence}. The runs used a laptop with an Intel Core i7-1165G7; several runs shared the processor, and the median run took 176 s. The inner loops are compiled with Numba.
+We average the five seeds of a day first and treat days as the sample: 95~\% intervals are Student t intervals over the day differences and p values come from the Wilcoxon signed-rank test. The \emph{swarm share} is the part of the improvement over the best start plan that was found in the loop and not by the polish. On 3 test days and 3 days of the last round a start plan breaks the 16-hour day and carries a penalty of thousands of euros; these days count in all cost comparisons, but not in the shares and in Fig.~\ref{fig:convergence}. The runs used a laptop with an Intel Core i7-1165G7; several runs shared the processor, and the median run took 176 s. The inner loops are compiled with Numba.
 
 
 \subsection{Tuning}
 
-Table \ref{tab:tuning} shows the last round. \emph{Tuned PSO} copies one to four whole trips and uses $m$ = 80 particles instead of 40; $c$ = 2 and $\omega$ = 0.2 stayed as in Basic PSO. It is 15.2~EUR per day cheaper and wins 71 of 80 days (p = $1.9 \times 10^{-11}$). The runner-up, which widens a random block to whole trips ($m$ = 80, $\omega$ = 0.4), is 1.7~EUR behind, which is not a clear difference (p = 0.58).
+Table~\ref{tab:tuning} shows the last round. \emph{Tuned PSO} copies one to four whole trips and uses $m$ = 80 particles instead of 40; $c$ = 2 and $\omega$ = 0.2 stayed as in Basic PSO. It is 15.2~EUR per day cheaper and wins 71 of 80 days (p = $1.9 \times 10^{-11}$). The runner-up, which widens a random block to whole trips ($m$ = 80, $\omega$ = 0.4), is 1.7~EUR behind, which is not a clear difference (p = 0.58).
 
 
 \begin{table}[t]\caption{Last Tuning Round (80 Days, 400 Runs Each)}\label{tab:tuning}\centering\footnotesize
@@ -154,9 +154,21 @@ Runner-up & 1,419.9 & $-$13.6 & $-$16.8 to $-$10.4 & 69/80 \\
 Tuned PSO & 1,418.3 & $-$15.2 & $-$18.6 to $-$11.9 & 71/80 \\
 \hline\end{tabular}\end{table}
 
+\begin{table}[t]\caption{The Two Changes Separately (Tuning Days)}\label{tab:separate}\centering\footnotesize
+\begin{tabular}{lcccc}\hline
+Setting & Days & EUR & 95~\% interval & p \\ \hline
+Whole trips, m = 40 & 20 & $-$10.7 & $-$18.1 to $-$3.3 & 0.007 \\
+Whole trips, m = 80 & 20 & $-$11.2 & $-$19.3 to $-$3.0 & 0.007 \\
+Random block, m = 80 & 8 & +4.5 & $-$7.1 to +16.1 & 0.547 \\
+Whole trips, 80 vs. 40 & 20 & $-$0.5 & $-$5.1 to +4.1 & 0.596 \\
+\hline\end{tabular}\end{table}
+
+Table~\ref{tab:separate} separates the two changes with runs of the second and third round; the first three rows are differences to Basic PSO. On the 20 days that both settings ran, whole trips alone ($m$ = 40) save 10.7~EUR, and doubling the particles saves only 0.5~EUR more (p = 0.60). Random blocks with $m$ = 80 were run on 8 days and are not cheaper than Basic PSO. This points to copying whole trips as the source of the saving. These are tuning days on which settings were also selected, so the sizes are less certain than in the final test.
+
+
 \subsection{Final Test}
 
-Table \ref{tab:test} and Fig. \ref{fig:days} show the test on 100 unused days. Tuned PSO is 15.3~EUR (1.1~\%) cheaper than Basic PSO (95~\% interval 12.2 to 18.3~EUR, p = $8.6 \times 10^{-14}$), on 84 of 100 days and with each of the five seeds. The worst day is 25.3~EUR more expensive, the best 58.4~EUR cheaper. The saving agrees with the 15.2~EUR of the last tuning round. Fig. \ref{fig:convergence} shows that Tuned PSO is slower at first and overtakes Basic PSO after about 3,000 scored plans. Against the best start plan (1,505.4~EUR) the search saves 86.7~EUR (5.8~\%) on average. All 1,000 plans are feasible.
+Table~\ref{tab:test} and Fig.~\ref{fig:days} show the test on 100 unused days. Tuned PSO is 15.3~EUR (1.1~\%) cheaper than Basic PSO (95~\% interval 12.2 to 18.3~EUR, p = $8.6 \times 10^{-14}$), on 84 of 100 days and with each of the five seeds. The worst day is 25.3~EUR more expensive, the best 58.4~EUR cheaper. The saving agrees with the 15.2~EUR of the last tuning round. Fig.~\ref{fig:convergence} shows that Tuned PSO is slower at first and overtakes Basic PSO after about 3,000 scored plans. Against the best start plan (1,505.4~EUR) the search saves 86.7~EUR (5.8~\%) on average (over the 97 days without a penalised start plan). All 1,000 plans are feasible. The soft rules are not always kept: 148 of 500 Tuned and 138 of 500 Basic plans have at least one trip above 90~\% of the cargo volume (172 of 8,111 and 168 of 8,228 trips); no trip has fewer than 10 or more than 50 customers. The mean penalty, which is included in all costs, is 0.29~EUR for Tuned PSO.
 
 
 \begin{table}[t]\caption{Final Test (100 Unused Days, 500 Runs Each)}\label{tab:test}\centering\footnotesize
@@ -166,24 +178,24 @@ Mean (EUR) & 1,436.3 & 1,421.0 \\
 Median (EUR) & 1,435.7 & 1,419.6 \\
 Best / worst run (EUR) & 1,331.1 / 1,598.1 & 1,305.8 / 1,559.7 \\
 Days cheaper & 16 & 84 \\
-Swarm share (\%) & 93.5 & 96.0 \\
-Learning off (EUR per run) & +59.0 & +74.5 \\
+Plans using the volume reserve & 138 / 500 & 148 / 500 \\
+Relinking off (EUR per run) & +59.0 & +74.5 \\
 \hline\end{tabular}\end{table}
 
 \begin{figure}[t]\centering\includegraphics[width=1\columnwidth]{figures/convergence.pdf}\caption{Mean cost of the best plan during the search on the test days (97 days, five seeds). The step at the end is the polish.}\label{fig:convergence}\end{figure}
 
 \begin{figure}[t]\centering\includegraphics[width=1\columnwidth]{figures/days.pdf}\caption{Difference between Tuned and Basic PSO on each test day (mean of five seeds). Tuned PSO is cheaper on 84 days.}\label{fig:days}\end{figure}
 
-\subsection{Who Makes the Improvement?}
+\subsection{Effect of Relinking}
 
-In Tuned PSO 96.0~\% of the improvement is found in the loop (93.5~\% in Basic PSO). This share includes the 2-opt and the assignment inside SCORE, so it is not a pure measure of learning. The stricter test keeps everything else and switches relinking off, on the first 20 test days (Fig. \ref{fig:learning}): the cost rises by 74.5~EUR per run on average (0.9 to 160.8~EUR), in 100 of 100 runs. For Basic PSO it rises by 59.0~EUR, in 99 of 100 runs.
+To see what relinking adds, we keep everything else and switch both relinking moves off, on the first 20 test days (Fig.~\ref{fig:learning}): the cost rises by 74.5~EUR per run on average (0.9 to 160.8~EUR), in 100 of 100 runs. For Basic PSO it rises by 59.0~EUR, in 99 of 100 runs. The swarm share, 96.0~\% for Tuned and 93.5~\% for Basic PSO, only says that little is left for the final polish: it includes the 2-opt and the assignment inside SCORE and does not measure the effect of relinking.
 
 
-\begin{figure}[t]\centering\includegraphics[width=1\columnwidth]{figures/learning.pdf}\caption{Tuned PSO with and without learning on the first 20 test days (mean of five seeds).}\label{fig:learning}\end{figure}
+\begin{figure}[t]\centering\includegraphics[width=1\columnwidth]{figures/learning.pdf}\caption{Tuned PSO with and without relinking on the first 20 test days (mean of five seeds).}\label{fig:learning}\end{figure}
 
 \subsection{Verification}
 
-The final test saved all 1,200 plans, 1,000 with learning and 200 without. A separate evaluator, which reads only the data files and uses no code of the solver, recomputed distance, load, time, cost and every rule. It agrees with the solver on all 1,200 plans.
+The final test saved all 1,200 plans, 1,000 with and 200 without relinking. A separate evaluator, which reads only the data files and uses no code of the solver, recomputed distance, load, time, cost and every rule. It agrees with the solver on all 1,200 plans.
 
 
 \subsection{One Plan}
@@ -196,12 +208,12 @@ On the main dataset (seed 42) the cost falls from 1,522.43~EUR (best start plan)
 All days use the same 250 addresses, so the results hold for this customer set. The orders are generated, wages and maintenance costs are assumptions, and fuel use does not depend on the load. Roads are static. The optimum of these days is not known, so we measure improvement and not the distance to the best plan. A comparison with other solvers is not part of this paper.
 
 
-Scoring contains local improvements inside the trips and between the vans, in all versions. With learning off, a particle changes only with probability 0.2 per step, so many steps score an unchanged tour; the test shows what the learning adds to our algorithm, not how it compares with another search. Tuned PSO was not compared with our first solver.
+Scoring contains local improvements inside the trips and between the vans, in all versions. With relinking off, a particle changes only with probability 0.2 per step, so most steps score an unchanged tour; the test shows what relinking adds to our algorithm, not how it compares with another search. A stricter control would copy from a random plan. Tuned PSO was not compared with our first solver on the same days. Both are left for future work.
 
 
 \section{Conclusion}
 
-Copying whole trips instead of random blocks, with 80 instead of 40 particles, made our discrete swarm 15.3~EUR per day (1.1~\%) cheaper on 100 unused days. The effect is small but consistent, and it is nearly the same as in the tuning. Because both changes were adopted together, we cannot say how much each of them adds. Without the learning between particles the plans are clearly more expensive, so the swarm does contribute to the result.
+Copying whole trips instead of random blocks and using 80 instead of 40 particles made our discrete swarm 15.3~EUR per day (1.1~\%) cheaper on 100 unused days. The effect is small but consistent, and it is nearly the same as in the tuning. On the tuning days nearly all of the saving came from copying whole trips and not from the larger swarm. Without relinking, the plans are clearly more expensive, so the swarm does contribute to the result.
 
 
 \section*{Code and Data}

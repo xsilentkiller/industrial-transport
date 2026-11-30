@@ -230,9 +230,9 @@ def final_test(v: dict, tuned: str, off: dict, judged: dict) -> str:
                      "Nothing was tuned on these days."]),
             "<h2>The results</h2>", heavy_note(v), *shared_figures(v, tuned),
             fig("Learning switched off", fc.pairs(learn, ("with learning", fc.TUNED), ("without learning", fc.BASIC)),
-                f"The first {len(days)} test days, average of five runs. Without learning, the plans still change at random and are still scored, but they cannot copy from each other. The number at the right is the extra cost.",
+                f"The first {len(days)} test days, average of five runs. Without learning, the plans still change at random and are still scored, but they cannot copy from their own best plan or from the best plan of the swarm. The number at the right is the extra cost.",
                 f"Without learning every one of the {len(days)} days gets more expensive" if all(b > a for _, a, b in learn) else "Most days get more expensive without learning")]
-    body[-1] = body[-1].replace("</p></section>", f", on average by <b>{eur(st.fmean(gap))}</b>. This is the clearest sign that the plans really learn from each other.</p></section>")
+    body[-1] = body[-1].replace("</p></section>", f", on average by <b>{eur(st.fmean(gap))}</b>. This is the clearest sign that the copying helps. Most steps then score an unchanged tour, so it compares with a weak variant and not with another search.</p></section>")
     body += [versus_table(v, tuned), '<section class="fig"><h3>How to read this</h3><p>The test days have the same 250 addresses as the tuning days but other orders, so the result holds for this customer set. '
              'There is no known best plan for these days: the numbers show the improvement, not the distance to the best possible plan.</p>'
              '<p>Raw data: <a href="data/final_test_runs.csv">all runs</a>, <a href="data/final_test_summary.csv">summary</a>.</p></section>']
@@ -283,8 +283,8 @@ def tuning(D: dict, v: dict, tuned: str) -> str:
                      f"On 80 days that were not used to pick the finalists, Tuned PSO is <b>{eur(-ci['mean'])} per day cheaper</b> ({-100 * ci['mean'] / v['basic']:.1f} %) and wins {ci['wins']} of {ci['n']} days.",
                      f"17 settings, {runs:,} runs, five seeds on every day, {hours:.0f} hours of computer time. Every setting may score the same 20,000 plans per run.",
                      "The rules were written down before the results. Each round used new days."]),
-            "<h2>What changed</h2>", '<section class="fig">' + table(["", "Basic PSO", "Tuned PSO"], knobs, 3) + '<p class="end"><b>Conclusion:</b> The learning strength and the random changes stayed the same; '
-            "what is copied and how many plans copy made the difference.</p></section>",
+            "<h2>What changed</h2>", '<section class="fig">' + table(["", "Basic PSO", "Tuned PSO"], knobs, 3) + '<p class="end"><b>Conclusion:</b> The learning strength and the random changes stayed the same. '
+            "On the 20 days of rounds 2 and 3 nearly all of the saving came from copying whole trips (10.7 € per day with 40 plans); 80 instead of 40 plans added only 0.5 €, which is not a clear difference.</p></section>",
             "<h2>How the settings were found</h2>",
             fig("A tournament", funnel, "How many settings were in each round. Only the best moved on.", "17 different settings were tested (16 in the first two rounds and one new combination in round 3). Only the final round on 80 new days decided."),
             *rounds, *effects, "<h2>The final round in detail</h2>", heavy_note(v), *shared_figures(v, tuned), versus_table(v, tuned),
@@ -449,10 +449,10 @@ def home(v: dict, vt: dict, D: dict, tuned: str, off_gap: list[float], judged: d
                  f"Copying whole van trips and using 80 plans saves {eur(-ct['mean'])} per day, on {ct['wins']} of {ct['n']} days. The final test gave almost the same number."),
             card("day.html", "One day: what a plan looks like", "One run on the main dataset: who drives where, when, and what it costs.",
                  f"The plan costs {eur(float(sol['true_cost_eur']), 2)}, keeps all hard rules and serves 250 customers in {len(sol['trips'])} trips." if sol.get("feasible") else "This plan breaks a hard rule."),
-            *([card("paper.pdf", "Paper: the short version to read", "The whole project in IEEE style: problem, method, experiments, limitations and sources (PDF).", "Copying whole trips made the swarm cheaper on unused days, and without learning the plans are clearly more expensive.")] if PAPER.exists() else []),
+            *([card("paper.pdf", "Paper: the short version to read", "The whole project in IEEE style: problem, method, experiments, limitations and sources (PDF).", "Copying whole trips made the swarm cheaper on unused days, and without relinking the plans are clearly more expensive.")] if PAPER.exists() else []),
             "<h2>What the words mean</h2>", '<section class="fig">' + table(["Word", "Meaning"], [["Basic PSO", "Our Discrete PSO before the 100-day tuning"], ["Tuned PSO", "The same algorithm with the best settings found"],
                                                                                   ["Seed", "Start of the random choices; five seeds show how much is luck"], ["Swarm share", "Part of the improvement found by the swarm step, not by the final polish"],
-                                                                                  ["Learning off", "The plans may not copy from each other"], ["Cost", "Real money plus small penalties for soft rules"]], 2) + "</section>"]
+                                                                                  ["Learning off", "The plans may not copy from their own best or the swarm best plan"], ["Cost", "Real money plus small penalties for soft rules"]], 2) + "</section>"]
     return page("index.html", TITLE, f"A swarm of delivery plans learns from itself and plans a day for 250 customers. On 100 unused days the tuned swarm is <b>{eur(-ci['mean'])} per day cheaper</b> than before.",
                 [("Cost of a day", eur(v["tuned"]), f"Basic PSO: {eur(v['basic'])}"), ("Saved per day", eur(-ci["mean"]), f"likely {-ci['high']:.1f} to {-ci['low']:.1f} €"), ("Cheaper on", f"{ci['wins']} of {ci['n']}", "unused days"),
                  ("Found by the swarm", f"{share:.1f} %", "of the improvement"), ("Without learning", f"+{st.fmean(off_gap):.1f} €", "per run")], body)
