@@ -470,14 +470,20 @@ def build(out: Path = OUT) -> Path:
     return out
 
 
+def browser() -> Path | None:
+    """Edge or Chrome on this computer."""
+    import os
+
+    roots = [os.environ.get(k) for k in ("ProgramFiles(x86)", "ProgramFiles")]
+    return next((p for r in roots if r for p in (Path(r) / "Microsoft/Edge/Application/msedge.exe", Path(r) / "Google/Chrome/Application/chrome.exe") if p.exists()), None)
+
+
 def pdf(out: Path = OUT) -> Path | None:
     """Print the page with Edge or Chrome; None without a browser."""
-    import os
     import subprocess
     import tempfile
 
-    roots = [os.environ.get(k) for k in ("ProgramFiles(x86)", "ProgramFiles")]
-    exe = next((p for r in roots if r for p in (Path(r) / "Microsoft/Edge/Application/msedge.exe", Path(r) / "Google/Chrome/Application/chrome.exe") if p.exists()), None)
+    exe = browser()
     if exe is None:
         return None
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
