@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import L from 'leaflet';
 import { clockText, STATUS_TEXT } from '../lib/model.js';
-import { eur, eur0, int, km, pct, vanColour } from '../lib/format.js';
+import { eur, eur0, int, km, litres, pct, vanColour } from '../lib/format.js';
 import { dayBounds, useCityMap } from '../components/useCityMap.js';
 import { curvePath } from '../components/SwarmIntro.jsx';
 import { Icon, StatusBar } from '../components/Icons.jsx';
@@ -80,7 +80,7 @@ export default function DayResult({ model, day }) {
           <section>
             <h2>Total cost</h2>
             <div className="bignum">{eur(c.total)}</div>
-            <p className="facts"><span>Total trips <b>{int(day.tripCount)}</b></span><span>Total distance <b>{km(day.km)}</b></span></p>
+            <p className="facts"><span>Total trips <b>{int(day.tripCount)}</b></span><span>Total distance <b>{km(day.km)}</b></span>{day.litres !== null && <span>Fuel used <b>{litres(day.litres)}</b></span>}</p>
             <ul className="bars">
               {parts.map(([name, x]) => (
                 <li key={name}><div><span>{name}</span><span><b>{eur(x)}</b> <small>{(c.total ? (x / c.total) * 100 : 0).toFixed(1)} %</small></span></div><div className="bar"><i style={{ width: `${(x / top) * 100}%` }} /></div></li>
@@ -100,7 +100,7 @@ export default function DayResult({ model, day }) {
       <section>
         <h2>Cost of each van</h2>
         <table className="wide">
-          <thead><tr><th className="l">Van</th><th>Trips</th><th>Stops</th><th>Distance</th><th>Back</th><th>Wages</th><th>Overtime</th><th>Fuel</th><th>Maintenance</th><th className="l total">Total</th></tr></thead>
+          <thead><tr><th className="l">Van</th><th>Trips</th><th>Stops</th><th>Distance</th>{day.litres !== null && <th>Litres</th>}<th>Back</th><th>Wages</th><th>Overtime</th><th>Fuel</th><th>Maintenance</th><th className="l total">Total</th></tr></thead>
           <tbody>
             {day.vans.map((v) => {
               const { bg, fg } = vanColour(manifest, v.id);
@@ -108,7 +108,7 @@ export default function DayResult({ model, day }) {
               return (
                 <tr key={v.id}>
                   <td className="l full"><span className="vanno" style={{ background: bg, color: fg }}>{v.id}</span> <b>{v.model}</b></td>
-                  <td data-l="Trips">{v.trips.length}</td><td data-l="Stops">{v.stops}</td><td data-l="Distance">{km(v.km)}</td><td data-l="Back at depot">{v.back === null ? '-' : clockText(v.back)}</td>
+                  <td data-l="Trips">{v.trips.length}</td><td data-l="Stops">{v.stops}</td><td data-l="Distance">{km(v.km)}</td>{day.litres !== null && <td data-l="Litres">{litres(v.litres)}</td>}<td data-l="Back at depot">{v.back === null ? '-' : clockText(v.back)}</td>
                   <td data-l="Wages">{x ? eur(x.wages) : '-'}</td><td data-l="Overtime">{x ? eur(x.overtime) : '-'}</td><td data-l="Fuel">{x ? eur(x.fuel) : '-'}</td><td data-l="Maintenance">{x ? eur(x.maintenance) : '-'}</td>
                   <td className="l full total" data-l="Total"><span className="vantotal"><i style={{ width: `${((x?.total ?? 0) / topVan) * 60}%`, background: bg }} /><b>{x ? eur(x.total) : '-'}</b></span></td>
                 </tr>
@@ -126,12 +126,13 @@ export default function DayResult({ model, day }) {
             <details key={v.id} className="vantrips" open={window.innerWidth > 860}>
               <summary><span className="vanno" style={{ background: bg, color: fg }}>{v.id}</span><b>{v.model}</b><span>{v.trips.length} trips, {v.stops} customers</span></summary>
               <table className="wide trips">
-                <thead><tr><th className="l">Trip</th><th className="l">Time</th><th>Customers</th><th>Distance</th><th className="l load">Weight</th><th className="l load">Volume</th></tr></thead>
+                <thead><tr><th className="l">Trip</th><th className="l">Time</th><th>Customers</th><th>Distance</th>{day.litres !== null && <th>Litres</th>}<th className="l load">Weight</th><th className="l load">Volume</th></tr></thead>
                 <tbody>
                   {v.trips.map((t, i) => (
                     <tr key={t.trip}>
                       <td className="l"><b>Trip {i + 1}</b></td><td className="l right-s">{clockText(t.start)} to {clockText(t.end)}</td>
                       <td data-l="Customers" className="inline"><b>{t.orders.length}</b></td><td data-l="Distance" className="inline right-s">{km(t.km)}</td>
+                      {day.litres !== null && <td data-l="Litres" className="inline">{litres(t.litres)}</td>}
                       <td className="l full load" data-l="Weight"><span className="fill"><span className="bar"><i style={{ width: pct(t.kg / v.maxKg) }} /></span><span><b>{t.kg.toFixed(1)} kg</b> <small>{pct(t.kg / v.maxKg)}</small></span></span></td>
                       <td className="l full load" data-l="Volume"><span className="fill"><span className="bar"><i style={{ width: pct(t.m3 / v.maxM3) }} /><u /></span><span><b>{t.m3.toFixed(2)} m³</b> <small>{pct(t.m3 / v.maxM3)}</small></span></span></td>
                     </tr>

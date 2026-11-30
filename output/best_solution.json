@@ -16,7 +16,7 @@
     "iterations_run": 249,
     "stopped_early": false
   },
-  "runtime_sec": 107.98679809999885,
+  "runtime_sec": 67.74804500000027,
   "evaluations": 20000,
   "best_feasible_cost": 1457.0076646533332,
   "check_errors": [],

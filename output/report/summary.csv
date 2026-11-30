@@ -31,7 +31,7 @@ Daily window,Vehicle 2,"08:00-21:11, last delivery 20:45"
 Daily window,Vehicle 3,"08:00-23:49, last delivery 23:13"
 Daily window,Vehicle 4,"08:00-23:56, last delivery 23:32"
 Daily window,Vehicle 5,"08:00-19:59, last delivery 19:38"
-Search,Runtime,108.0 s
+Search,Runtime,67.7 s
 Search,Decoder evaluations,"20,000"
 Search,Best feasible cost,"1,457.01 EUR"
 Search,Final check_solution,no errors

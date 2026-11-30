@@ -600,6 +600,12 @@ experiments/tuning_page.py          its web page (template: tuning_page.html)
 experiments/evaluate_plan.py        independent judge of saved plans, no solver code
 experiments/trip_price.py           price per trip in the Split step, on tuning days
 experiments/benchmark_report.py     its report -> output/trip_price_result/
+experiments/final_report.py         home page and the three reports in one design -> output/final_report/
+experiments/final_charts.py         its charts
+experiments/final_how.py            how it works, 2-opt example, OpenStreetMap map
+experiments/osm_basemap.py          real map picture from OpenStreetMap -> data/osm_map/
+experiments/final_method.py         architecture, work flow, flow chart, pseudocode
+experiments/final_problem.py        its page on constraints, data, formulas and research
 experiments/tune_b_summary.py       summary table of the tuning runs
 experiments/instrumented_pso.py     the memetic PSO with a budget and credited improvements
 experiments/build_live_package.py   delivery days for live-simulator/ (solve, route, export)
@@ -621,6 +627,7 @@ tests/test_pso_discrete.py       discrete swarm: moves, options, results
 tests/test_tune_pipeline.py      rules of the 100-day tuning
 tests/test_tuning_report.py      tuning report and web page
 tests/test_evaluate_plan.py      independent evaluator
+tests/test_final_report.py       final report: pages, links, graphs, conclusions
 tests/test_benchmark_report.py   report of the trip price runs
 tests/test_pso_cluster.py        cluster-centre PSO
 tests/test_compare_methods.py    comparison: runs, resume, recorded settings
@@ -630,6 +637,7 @@ tests/test_tune.py               tuning of the memetic PSO
 data/base/                       straight-line instance + source data (places pool, furniture, generators)
 data/road_ga/                    same instance on the GA team's road matrices (shared reference)
 data/osm/                        same instance on our own OSM road matrices (main.py default)
+data/osm_map/                    OpenStreetMap picture of Budapest for the final report
 data/osm_pool/                   routed OSM pool: 1501 x 1501 km + minutes (depot + 1500 addresses)
 instances/                       benchmark manifests (instance folders rebuilt from seeds)
 instances_osm/                   4 road instances on data/osm
@@ -639,6 +647,7 @@ comparison/                      results of the method comparisons (main_v2 = la
 output/                          latest run: best_solution.json, route_geometry.json, report/
 output/tuning_result/            100-day tuning: index.html (web page), report, charts, all runs
 output/testing_result/           final test on 100 unused days
+output/final_report/             start here: index.html, final test, tuning, one day
 output/trip_price_result/        price per trip experiment
 ```
 
@@ -646,7 +655,7 @@ output/trip_price_result/        price per trip experiment
 
 ## Verification and test results
 
-`python run_tests.py` runs all 217 tests (21 files) in about 60 s. All pass.
+`python run_tests.py` runs all 230 tests (22 files) in about 60 s. All pass.
 
 Hand-checked cases include:
 

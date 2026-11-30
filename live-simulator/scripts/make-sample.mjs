@@ -12,9 +12,9 @@ const r = (x, d = 2) => Number(x.toFixed(d));
 const DAYS = 5, ORDERS = 60, MAX = 3;
 const depot = { lat: 47.405, lon: 19.11 };
 const vans = [
-  { id: 1, model: 'VW Caddy', maxKg: 680, maxM3: 3.1 }, { id: 2, model: 'VW Caddy', maxKg: 680, maxM3: 3.1 },
-  { id: 3, model: 'Mercedes Sprinter', maxKg: 1231, maxM3: 10.5 }, { id: 4, model: 'Mercedes Sprinter', maxKg: 1231, maxM3: 10.5 },
-  { id: 5, model: 'MAN TGL', maxKg: 5480, maxM3: 42.7 },
+  { id: 1, model: 'VW Caddy', maxKg: 680, maxM3: 3.1, litresPerKm: 0.0535 }, { id: 2, model: 'VW Caddy', maxKg: 680, maxM3: 3.1, litresPerKm: 0.0535 },
+  { id: 3, model: 'Mercedes Sprinter', maxKg: 1231, maxM3: 10.5, litresPerKm: 0.0905 }, { id: 4, model: 'Mercedes Sprinter', maxKg: 1231, maxM3: 10.5, litresPerKm: 0.0905 },
+  { id: 5, model: 'MAN TGL', maxKg: 5480, maxM3: 42.7, litresPerKm: 0.21 },
 ];
 const items = ['Dining Chair', 'Bookcase', 'Wall Cabinet', 'Desk', 'Shoe Rack', 'Nightstand', 'Armchair'];
 let nextId = 0;

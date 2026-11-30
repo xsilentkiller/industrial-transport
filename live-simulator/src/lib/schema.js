@@ -26,6 +26,8 @@ export function checkManifest(m) {
   else {
     m.vans.forEach((v, i) => need(isObj(v) && v.id !== undefined && isText(v.model) && v.maxKg > 0 && v.maxM3 > 0,
       `van ${i + 1} needs id, model, maxKg and maxM3`));
+    m.vans.forEach((v, i) => need(v?.litresPerKm === undefined || (isNum(v.litresPerKm) && v.litresPerKm > 0), `van ${i + 1}: litresPerKm must be above 0`));
+    need(new Set(m.vans.map((v) => v?.litresPerKm === undefined)).size === 1, 'litresPerKm must be given for all vans or for none');
     need(new Set(m.vans.map((v) => v?.id)).size === m.vans.length, 'two vans have the same id');
   }
   if (!Array.isArray(m.days) || !m.days.length) bad.push('manifest: days are missing');

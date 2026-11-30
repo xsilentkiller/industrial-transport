@@ -11,6 +11,9 @@ function finalResult(stop, order, maxAttempts) {
   return { status: stop.result, reason: '' };
 }
 
+// Litres of a distance; null when the package does not say how much the van uses.
+const litresOf = (van, km) => (van.litresPerKm === undefined ? null : km * van.litresPerKm);
+
 export function buildModel(manifest, rawDays) {
   const days = rawDays.map((d) => {
     const byId = new Map(d.orders.map((o) => [o.id, o]));
@@ -22,15 +25,17 @@ export function buildModel(manifest, rawDays) {
     const counts = { delivered: 0, not_home: 0, cancelled: 0 };
     for (const e of events) counts[e.status] += 1;
     const vans = manifest.vans.map((v) => {
-      const trips = d.trips.filter((t) => t.van === v.id).sort((a, b) => a.start - b.start);
+      const trips = d.trips.filter((t) => t.van === v.id).sort((a, b) => a.start - b.start).map((t) => ({ ...t, litres: litresOf(v, t.km) }));
+      const driven = sum(trips, (t) => t.km);
       return {
-        ...v, trips, stops: sum(trips, (t) => t.orders.length), km: sum(trips, (t) => t.km),
+        ...v, trips, stops: sum(trips, (t) => t.orders.length), km: driven, litres: litresOf(v, driven),
         back: trips.length ? trips[trips.length - 1].end : null,
         cost: d.vanCosts.find((c) => c.van === v.id) ?? null,
       };
     });
     return {
       day: d.day, events, attempts, counts, vans, cost: d.cost, curve: d.curve, overtimeMin: d.overtimeMin,
+      litres: vans.some((v) => v.litres === null) ? null : sum(vans, (v) => v.litres),
       total: d.orders.length, km: sum(d.trips, (t) => t.km), tripCount: d.trips.length,
       start: manifest.dayStart, end: Math.max(...d.trips.map((t) => t.end)),
     };
@@ -153,6 +158,7 @@ export function fiveDayTotals(model) {
   const count = (f) => ends.filter(f).length;
   return {
     cost: sum(model.days, (d) => d.cost.total), km: sum(model.days, (d) => d.km),
+    litres: model.days.some((d) => d.litres === null) ? null : sum(model.days, (d) => d.litres),
     trips: sum(model.days, (d) => d.tripCount), stops: sum(model.days, (d) => d.total),
     overtimeMin: sum(model.days, (d) => d.overtimeMin),
     delivered: count((e) => e.status === 'delivered'),
