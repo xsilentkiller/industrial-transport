@@ -602,6 +602,7 @@ experiments/trip_price.py           price per trip in the Split step, on tuning 
 experiments/benchmark_report.py     its report -> output/trip_price_result/
 experiments/final_report.py         home page and the three reports in one design -> output/final_report/
 experiments/final_charts.py         its charts
+experiments/paper.py                short paper in IEEE style -> output/paper/
 experiments/final_how.py            how it works, 2-opt example, OpenStreetMap map
 experiments/osm_basemap.py          real map picture from OpenStreetMap -> data/osm_map/
 experiments/final_method.py         architecture, work flow, flow chart, pseudocode
@@ -627,6 +628,7 @@ tests/test_pso_discrete.py       discrete swarm: moves, options, results
 tests/test_tune_pipeline.py      rules of the 100-day tuning
 tests/test_tuning_report.py      tuning report and web page
 tests/test_evaluate_plan.py      independent evaluator
+tests/test_paper.py              short paper: numbers, sources, LaTeX balance
 tests/test_final_report.py       final report: pages, links, graphs, conclusions
 tests/test_benchmark_report.py   report of the trip price runs
 tests/test_pso_cluster.py        cluster-centre PSO
@@ -648,6 +650,7 @@ output/                          latest run: best_solution.json, route_geometry.
 output/tuning_result/            100-day tuning: index.html (web page), report, charts, all runs
 output/testing_result/           final test on 100 unused days
 output/final_report/             start here: index.html, final test, tuning, one day
+output/paper/                    short paper: paper.pdf, paper.tex, figures
 output/trip_price_result/        price per trip experiment
 ```
 
@@ -655,7 +658,7 @@ output/trip_price_result/        price per trip experiment
 
 ## Verification and test results
 
-`python run_tests.py` runs all 231 tests (22 files) in about 60 s. All pass.
+`python run_tests.py` runs all 235 tests (23 files) in about 60 s. All pass.
 
 Hand-checked cases include:
 
@@ -741,7 +744,7 @@ Result on **`data/osm`** (our OSM road data, the default; the run in `output/`):
 | Overtime | 26.93 h, all unavoidable (avoidable 0.00 h) |
 | Overtime premium | 354.79 EUR |
 | Improvement over the best start plan | 65.42 EUR, all in the swarm loop (final polish 0.00) |
-| Runtime | about 108 s, 20,000 evaluations in the loop |
+| Runtime | about 68 s, 20,000 evaluations in the loop |
 
 | Vehicle | Type | Trips | Day | Overtime | Cost |
 |---|---|---:|---|---:|---:|

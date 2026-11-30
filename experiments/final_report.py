@@ -7,6 +7,7 @@
     final_test.html       100 unused days
     tuning.html           how the settings were found
     tuning_details.html   copy of the interactive tuning page (every run)
+    paper.pdf             copy of the short paper (experiments/paper.py), if there is one
     day.html              one planned day (the plan in output/best_solution.json)
     route_map.html        copy of the street map of that day
     data/                 copies of the CSV files
@@ -34,6 +35,7 @@ from experiments.b_variants import TODAY
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "output" / "final_report"
 SIMULATOR = ROOT / "live-simulator" / "public" / "reports"
+PAPER = ROOT / "output" / "paper" / "paper.pdf"
 TITLE = "Furniture Delivery with a Particle Swarm"
 PAGES = [("index.html", "Home"), ("problem.html", "Problem and method"), ("final_test.html", "Final test"), ("tuning.html", "Tuning"), ("day.html", "One day")]
 TUNED, BASIC = ("Tuned PSO", fc.TUNED), ("Basic PSO", fc.BASIC)
@@ -79,6 +81,7 @@ footer{color:var(--soft);font-size:14.5px;padding:34px 0 46px}
 # ---------------------------------------------------------------------------
 def nav(current: str) -> str:
     links = "".join(f'<a href="{f}"{" aria-current=page" if f == current else ""}>{n}</a>' for f, n in PAGES)
+    links += '<a href="paper.pdf">Paper</a>' if PAPER.exists() else ""
     return f'<nav aria-label="Reports"><div class="in">{links}</div></nav>'
 
 
@@ -439,13 +442,14 @@ def home(v: dict, vt: dict, D: dict, tuned: str, off_gap: list[float], judged: d
             "<h2>The rules</h2>", '<section class="fig">' + table(["Rule", "Kind", "What it means"], rules, 3)
             + '<p class="read" style="margin:14px 0 0">In one line: minimise fuel + maintenance + wages + overtime premium, plus the penalties of the soft rules.</p>'
             '<p class="end"><b>Conclusion:</b> Hard rules may never be broken, soft rules cost a penalty. <a href="problem.html">Problem and method</a> has all rules, the data generators, the file schemas, the architecture, the algorithm, every formula and the research.</p></section>',
-            "<h2>The three reports</h2>",
+            "<h2>The reports</h2>",
             card("final_test.html", "Final test: 100 unused days", "The fair result, because nothing was tuned on these days. Seven graphs: day by day, before and after, who makes the improvement, luck, and learning switched off.",
                  f"Tuned PSO wins {ci['wins']} of {ci['n']} days and saves {eur(-ci['mean'])} per day. The gain from tuning holds on new days."),
             card("tuning.html", "Tuning: how the settings were found", "The last round of the tuning, on 80 days that were not used to pick the finalists, and the rounds before it.",
                  f"Copying whole van trips and using 80 plans saves {eur(-ct['mean'])} per day, on {ct['wins']} of {ct['n']} days. The final test gave almost the same number."),
             card("day.html", "One day: what a plan looks like", "One run on the main dataset: who drives where, when, and what it costs.",
                  f"The plan costs {eur(float(sol['true_cost_eur']), 2)}, keeps all hard rules and serves 250 customers in {len(sol['trips'])} trips." if sol.get("feasible") else "This plan breaks a hard rule."),
+            *([card("paper.pdf", "Paper: the short version to read", "The whole project in IEEE style: problem, method, experiments, limitations and sources (PDF).", "Copying whole trips made the swarm cheaper on unused days, and without learning the plans are clearly more expensive.")] if PAPER.exists() else []),
             "<h2>What the words mean</h2>", '<section class="fig">' + table(["Word", "Meaning"], [["Basic PSO", "Our Discrete PSO before the 100-day tuning"], ["Tuned PSO", "The same algorithm with the best settings found"],
                                                                                   ["Seed", "Start of the random choices; five seeds show how much is luck"], ["Swarm share", "Part of the improvement found by the swarm step, not by the final polish"],
                                                                                   ["Learning off", "The plans may not copy from each other"], ["Cost", "Real money plus small penalties for soft rules"]], 2) + "</section>"]
@@ -499,6 +503,8 @@ def build(out: Path = OUT) -> Path:
         pages["route_map.html"] = text if "road_ga" in payload["dataset"] else text.replace(" (GA team&#x27;s road network)", "").replace(" (GA team's road network)", "")
     for name, text in pages.items():
         (out / name).write_text(text, encoding="utf-8")
+    if PAPER.exists():
+        shutil.copyfile(PAPER, out / "paper.pdf")
     copies = [("testing_result/runs.csv", "final_test_runs.csv"), ("testing_result/summary.csv", "final_test_summary.csv"), ("tuning_result/runs.csv", "tuning_runs.csv"), ("tuning_result/summary.csv", "tuning_summary.csv")]
     for src, name in [*copies, *((f"report/{n}", n) for n in DAY_FILES)]:
         if (output / src).exists():
@@ -514,6 +520,8 @@ def publish(out: Path = OUT, site: Path = SIMULATOR) -> Path:
         text = p.read_text(encoding="utf-8")
         mark = 'aria-label="Reports"><div class="in">'
         (site / p.name).write_text(text.replace(mark, mark + back, 1), encoding="utf-8")
+    if (out / "paper.pdf").exists():
+        shutil.copyfile(out / "paper.pdf", site / "paper.pdf")
     for p in sorted((out / "data").iterdir()):
         shutil.copyfile(p, site / "data" / p.name)
     return site

@@ -18,7 +18,7 @@ npm run preview      # the built site
 ## The reports
 
 "Reports" in the menu opens `public/reports/`: the final report of the project
-(problem and method, final test, tuning, one day). The files are copies made by
+(problem and method, final test, tuning, one day) and the short paper. The files are copies made by
 `python -m experiments.final_report` in the project folder; do not edit them here.
 
 ## Change the package

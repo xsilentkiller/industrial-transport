@@ -78,7 +78,7 @@ class TestFinalReport(unittest.TestCase):
         text = self.pages["problem.html"]
         for part in ("how", "constraints", "data", "schema", "formulas", "architecture", "workflow", "method", "code", "research"):
             self.assertIn(f'id="{part}"', text)
-        for s in ("500 € per missing customer", "orders.py", "item_ids", "10.1016/S0305-0548(03)00158-8", "real cost ="):
+        for s in ("500 € per missing customer", "orders.py", "item_ids", "10.1016/j.cor.2021.105643", "real cost ="):
             self.assertIn(s, text)
 
     def test_map_is_openstreetmap(self) -> None:
@@ -118,6 +118,8 @@ class TestFinalReport(unittest.TestCase):
                 for href in re.findall(r'href="([^"#]+)"', text) if p.name in self.pages else []:
                     if not href.startswith(("https://", "data:", "../")):
                         self.assertTrue((site / href).exists(), f"{p.name}: {href}")
+            self.assertTrue((site / "paper.pdf").exists())
+        self.assertIn('href="paper.pdf"', self.pages["index.html"])
         self.assertNotIn("../index.html", self.pages["index.html"])      # only in the copy for the simulator
 
     def test_removed_parts(self) -> None:

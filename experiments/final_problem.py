@@ -33,15 +33,16 @@ SCHEMAS: list[tuple[str, str, list[str] | str]] = [
     ("road_duration_min.csv", "251 x 251", "driving minutes on the same way"),
 ]
 SOURCES = [
-    ("Vehicle routing problem", "Plan trips from a depot to customers", "G. B. Dantzig, J. H. Ramser: The Truck Dispatching Problem. Management Science 6(1), 1959, 80-91", "10.1287/mnsc.6.1.80"),
-    ("Several trips per van", "A van returns, loads again and drives a new trip", "É. D. Taillard, G. Laporte, M. Gendreau: Vehicle Routeing with Multiple Use of Vehicles. J. Oper. Res. Soc. 47(8), 1996, 1065-1070", "10.1057/jors.1996.133"),
-    ("Particle swarm", "Own best and swarm best guide the search", "J. Kennedy, R. Eberhart: Particle Swarm Optimization. Proc. ICNN 95, vol. 4, 1995, 1942-1948", "10.1109/ICNN.1995.488968"),
-    ("Discrete particle swarm", "A particle is an order of places, not a point", "M. Clerc: Discrete Particle Swarm Optimization, illustrated by the Traveling Salesman Problem. Springer, 2004, 219-239", "10.1007/978-3-540-39930-8_8"),
-    ("Path relinking", "Move a solution towards a better one by copying parts of it", "F. Glover: A Template for Scatter Search and Path Relinking. Artificial Evolution, LNCS, Springer, 1998", "10.1007/BFb0026589"),
-    ("Route first, cluster second", "One big tour, cut into trips afterwards", "J. E. Beasley: Route First-Cluster Second Methods for Vehicle Routing. Omega 11(4), 1983, 403-408", "10.1016/0305-0483(83)90033-6"),
-    ("Split", "Cut the big tour in the best way with dynamic programming", "C. Prins: A Simple and Effective Evolutionary Algorithm for the Vehicle Routing Problem. Computers &amp; Operations Research 31(12), 2004, 1985-2002", "10.1016/S0305-0548(03)00158-8"),
-    ("2-opt", "Turn round a part of a trip if that is cheaper", "G. A. Croes: A Method for Solving Traveling-Salesman Problems. Operations Research 6(6), 1958, 791-812", "10.1287/opre.6.6.791"),
-    ("Fastest way on the road", "Driving times between all addresses", "E. W. Dijkstra: A Note on Two Problems in Connexion with Graphs. Numerische Mathematik 1, 1959, 269-271", "10.1007/BF01386390"),
+    ("Vehicle routing", "The kind of problem, and a review of its variants", "S.-Y. Tan, W.-C. Yeh: The Vehicle Routing Problem: State-of-the-Art Classification and Review. Applied Sciences 11(21), 10295, 2021", "10.3390/app112110295"),
+    ("Several trips, mixed fleet", "A van returns, loads again and drives a new trip", "M. K. Şahin, H. Yaman: A Branch and Price Algorithm for the Heterogeneous Fleet Multi-Depot Multi-Trip Vehicle Routing Problem with Time Windows. Transportation Science 56(6), 2022, 1636-1657", "10.1287/trsc.2022.1146"),
+    ("Particle swarms for routing", "Overview of 20 years", "S. Reong, H.-M. Wee, Y.-L. Hsiao: 20 Years of Particle Swarm Optimization Strategies for the Vehicle Routing Problem. Mathematics 10(19), 3669, 2022", "10.3390/math10193669"),
+    ("Swarm with neighbourhood search", "What others combine with the swarm; we leave it out of the loop", "M. A. Islam, Y. Gajpal, T. Y. ElMekkawy: Hybrid Particle Swarm Optimization Algorithm for Solving the Clustered Vehicle Routing Problem. Applied Soft Computing 110, 107655, 2021", "10.1016/j.asoc.2021.107655"),
+    ("Swarm with neighbourhood search", "The same, with time windows", "Q. Wu, X. Xia, H. Song and others: A Neighborhood Comprehensive Learning Particle Swarm Optimization for the Vehicle Routing Problem with Time Windows. Swarm and Evolutionary Computation 84, 101425, 2024", "10.1016/j.swevo.2023.101425"),
+    ("Path relinking and sweep", "Copy parts of a better solution; a sweep as start", "A. Thammano, P. Rungwachira: Hybrid Modified Ant System with Sweep Algorithm and Path Relinking for the Capacitated Vehicle Routing Problem. Heliyon 7(9), e08029, 2021", "10.1016/j.heliyon.2021.e08029"),
+    ("Giant tour and Split", "One big tour, cut into trips in the best way", "T. Vidal: Hybrid Genetic Search for the CVRP: Open-Source Implementation and SWAP* Neighborhood. Computers &amp; Operations Research 140, 105643, 2022", "10.1016/j.cor.2021.105643"),
+    ("2-opt, one-way distances", "Improve the order inside a trip on directed distances", "Á. Holló-Szabó, J. Botzheim: Bacterial Memetic Algorithm for Asymmetric Capacitated Vehicle-Routing Problem. Electronics 11(22), 3758, 2022", "10.3390/electronics11223758"),
+    ("Real roads", "Plan with data of the road network", "H. Ben Ticha, N. Absi, D. Feillet, A. Quilliot, T. Van Woensel: The Time-Dependent Vehicle Routing Problem with Time Windows and Road-Network Information. Operations Research Forum 2(1), 4, 2021", "10.1007/s43069-020-00049-6"),
+    ("Particle swarm (original)", "Own best and swarm best guide the search", "J. Kennedy, R. Eberhart: Particle Swarm Optimization. Proc. ICNN 95, vol. 4, 1995, 1942-1948", "10.1109/ICNN.1995.488968"),
 ]
 
 CSS = """<style>.math{background:var(--wash);border-radius:8px;padding:12px 18px;font:18px/1.9 Cambria,"Times New Roman",serif;overflow-x:auto;white-space:nowrap;margin:0 0 12px}
